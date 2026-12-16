@@ -1,0 +1,11 @@
+{{- /* Reading time and last-updated date (from git when available). */ -}}
+<div class="article-meta">
+  {{- with .ReadingTime }}<span>{{ . }} min read</span>{{ end }}
+  {{- $updated := .Lastmod -}}
+  {{- with .GitInfo }}{{ $updated = .AuthorDate }}{{ end -}}
+  {{- if not $updated.IsZero }}
+  <span class="article-meta__separator">·</span>
+  <span>Updated <time datetime="{{ $updated | time.Format `2006-01-02` }}">{{ $updated | time.Format ":date_medium" }}</time></span>
+  {{- end }}
+  {{- if .Draft }}<span class="article-meta__separator">·</span><span class="badge">draft</span>{{ end }}
+</div>

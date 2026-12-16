@@ -1,0 +1,54 @@
+{{ define "main" }}
+{{- if .Parent.IsHome -}}
+<div class="layout layout--full">
+  <main class="main-content hub">
+    <header class="hub__hero">
+      <h1 class="hub__title">{{ .Title }}</h1>
+      {{ with .Description }}<p class="hub__lead">{{ . }}</p>{{ end }}
+    </header>
+    <div class="cards">
+      {{- range .Sections.ByWeight }}
+      {{- $papers := partial "papers.html" . }}
+      <a class="card card--link card--series" href="{{ .RelPermalink }}">
+        <div class="card__eyebrow">Series · {{ len $papers }} paper{{ if ne (len $papers) 1 }}s{{ end }}{{ with $papers }} · {{ (index . 0).Params.paper.year }}{{ if gt (len .) 1 }}–{{ (index . (sub (len .) 1)).Params.paper.year }}{{ end }}{{ end }}</div>
+        <h3 class="card__title">{{ .Title }}</h3>
+        {{ with .Description }}<p class="card__desc">{{ . }}</p>{{ end }}
+      </a>
+      {{- end }}
+    </div>
+  </main>
+</div>
+{{- else -}}
+{{- /* A series' landing page is its synthesis; the paper timeline is generated from [paper]. */ -}}
+{{- $papers := partial "papers.html" . -}}
+<div class="layout">
+  {{ partial "nav-local.html" . }}
+  <main class="main-content">
+    {{ partial "breadcrumbs.html" . }}
+    <article data-pagefind-body data-pagefind-filter="type:Series">
+      {{ partial "scope-filter.html" . }}
+      <header class="article-header">
+        <div class="eyebrow eyebrow--paper" data-pagefind-ignore>Series · {{ len $papers }} paper{{ if ne (len $papers) 1 }}s{{ end }}</div>
+        <h1 class="article-title">{{ .Title }}</h1>
+        {{ with .Description }}<p class="article-lead">{{ . }}</p>{{ end }}
+      </header>
+      {{- with $papers }}
+      <ol class="timeline" aria-label="Papers in this series">
+        {{- range . }}
+        <li class="timeline__item">
+          <a href="{{ .RelPermalink }}">
+            <span class="timeline__year">{{ .Params.paper.year }}</span>
+            <span class="timeline__who">{{ partial "paper-short.html" . }}</span>
+            {{ with .Params.paper.role }}<span class="timeline__role">{{ . }}</span>{{ end }}
+          </a>
+        </li>
+        {{- end }}
+      </ol>
+      {{- end }}
+      <div class="prose">{{ .Content }}</div>
+    </article>
+  </main>
+  {{ partial "rail.html" . }}
+</div>
+{{- end -}}
+{{ end }}

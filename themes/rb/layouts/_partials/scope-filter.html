@@ -1,0 +1,4 @@
+{{- /* Tags a searchable page with the book, series or glossary it belongs to, for the rail's scoped search. */ -}}
+{{- $scope := .CurrentSection.RelPermalink -}}
+{{- if eq .Section "glossary" }}{{ $scope = (site.GetPage "/glossary").RelPermalink }}{{ end -}}
+<span hidden data-pagefind-filter="scope[data-scope]" data-scope="{{ $scope }}"></span>

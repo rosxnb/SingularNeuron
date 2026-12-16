@@ -1,0 +1,15 @@
+{{ define "main" }}
+<div class="layout layout--full">
+  <main class="main-content">
+    <header class="section-header">
+      <h1>{{ .Title }}</h1>
+      {{ with .Description }}<p>{{ . }}</p>{{ end }}
+    </header>
+    <div class="post-list">
+      {{- range .Pages }}
+      <a href="{{ .RelPermalink }}" class="post-card"><div><div class="post-card__title">{{ .LinkTitle }}</div>{{ with .Description }}<div class="post-card__summary">{{ . }}</div>{{ end }}</div></a>
+      {{- end }}
+    </div>
+  </main>
+</div>
+{{ end }}

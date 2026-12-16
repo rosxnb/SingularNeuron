@@ -1,0 +1,28 @@
+{{- /*
+Renders TeX to HTML at build time with Hugo's embedded KaTeX, so pages ship no math JavaScript.
+A formula KaTeX cannot parse fails the build and names the file and line.
+
+@context {string} tex      The TeX source.
+@context {bool}   display  Display (block) math rather than inline.
+@context {any}    pos      .Position from the calling render hook, for error messages.
+
+Macros are defined here rather than in hugo.toml because Hugo lowercases config keys,
+which would turn \R into \r.
+*/ -}}
+{{- $macros := dict
+  `\R` `\mathbb{R}`
+  `\E` `\mathbb{E}`
+  `\argmax` `\operatorname*{arg\,max}`
+  `\argmin` `\operatorname*{arg\,min}`
+-}}
+{{- $opts := dict "output" "htmlAndMathml" "displayMode" .display "throwOnError" true "macros" $macros -}}
+{{- with try (transform.ToMath .tex $opts) -}}
+  {{- with .Err -}}
+    {{- errorf "%s: math does not parse: %s" $.pos . -}}
+  {{- else -}}
+    {{- /* KaTeX emits each formula twice: MathML for screen readers (with the TeX source inside)
+           and HTML for the eye. Search indexes only the visible copy, so excerpts show math once
+           and never show raw TeX. */ -}}
+    {{- replace .Value `<span class="katex-mathml">` `<span class="katex-mathml" data-pagefind-ignore>` | safeHTML -}}
+  {{- end -}}
+{{- end -}}

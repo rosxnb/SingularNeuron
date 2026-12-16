@@ -1,0 +1,33 @@
+{{- /*
+A book's chapters in reading (weight) order, grouped into parts.
+
+A part is a run of consecutive chapters with the same `part` value, so the book's order always
+follows weight, and chapters with no part (an introduction, say) stand on their own.
+Descriptions come from the book's `parts` list, which may hold plain names or tables:
+  parts = [{ name = "Foundations", description = "Tokens, counts and the first language models." }]
+
+@context {page} The book section.
+@returns {slice} of dict: name, description, partNumber (0 when unnamed), rows (slice of dict n, page)
+*/ -}}
+{{- $desc := dict -}}
+{{- range .Params.parts | default slice -}}
+  {{- if reflect.IsMap . }}{{ $desc = merge $desc (dict .name (.description | default "")) }}{{ else }}{{ $desc = merge $desc (dict . "") }}{{ end -}}
+{{- end -}}
+{{- $groups := slice -}}
+{{- $cur := dict "name" "__none__" -}}
+{{- $rows := slice -}}
+{{- $seen := slice -}}
+{{- $partNo := 0 -}}
+{{- range $i, $c := .RegularPages.ByWeight -}}
+  {{- $p := $c.Params.part | default "" -}}
+  {{- if ne $p $cur.name -}}
+    {{- if $rows }}{{ $groups = $groups | append (merge $cur (dict "rows" $rows)) }}{{ end -}}
+    {{- if and $p (in $seen $p) }}{{ warnf "%s: part %q is split by other chapters; check the weights" $c.File.Path $p }}{{ end -}}
+    {{- if $p }}{{ $partNo = add $partNo 1 }}{{ $seen = $seen | append $p }}{{ end -}}
+    {{- $cur = dict "name" $p "description" (index $desc $p | default "") "partNumber" (cond (ne $p "") $partNo 0) -}}
+    {{- $rows = slice -}}
+  {{- end -}}
+  {{- $rows = $rows | append (dict "n" (add $i 1) "page" $c) -}}
+{{- end -}}
+{{- if $rows }}{{ $groups = $groups | append (merge $cur (dict "rows" $rows)) }}{{ end -}}
+{{- return $groups -}}

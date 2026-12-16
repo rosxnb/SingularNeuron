@@ -1,0 +1,8 @@
+# Cloudflare Pages response headers.
+# CSS and JS file names carry a content hash in production builds, so they can be cached forever.
+/css/*
+  Cache-Control: public, max-age=31536000, immutable
+/js/*
+  Cache-Control: public, max-age=31536000, immutable
+/katex/*
+  Cache-Control: public, max-age=2592000

@@ -1,0 +1,2 @@
+{{- /* The papers of a series in reading order: by year, then weight. Returns a slice. */ -}}
+{{- return sort (sort .RegularPages "Weight") "Params.paper.year" -}}

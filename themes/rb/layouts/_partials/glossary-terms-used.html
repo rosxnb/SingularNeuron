@@ -1,0 +1,12 @@
+{{- /*
+The glossary entries a page links to with [text](g:key), in first-use order, as a slice of pages.
+Read from the raw Markdown, so terms inside shortcodes count and render order does not matter.
+*/ -}}
+{{- $keys := slice -}}
+{{- range findRESubmatch `\]\(g:([a-z0-9-]+)` .RawContent -}}
+  {{- $k := index . 1 -}}
+  {{- if not (in $keys $k) }}{{ $keys = $keys | append $k }}{{ end -}}
+{{- end -}}
+{{- $pages := slice -}}
+{{- range $keys }}{{ with site.GetPage (printf "/glossary/%s" .) }}{{ $pages = $pages | append . }}{{ end }}{{ end -}}
+{{- return $pages -}}

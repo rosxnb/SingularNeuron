@@ -1,0 +1,75 @@
+baseURL = "https://singularneuron.pages.dev/"
+locale = "en-us"
+title = "Singular Neuron"
+theme = "rb"
+
+# "Last updated" on every page comes from git.
+enableGitInfo = true
+
+# Content is organized by section (books, series, glossary), not by tags.
+disableKinds = ["taxonomy", "term"]
+
+# Old paths listed in a page's `aliases` become real 301s in the generated _redirects file
+# (see outputFormats.redirects) instead of HTML meta-refresh pages.
+disableAliases = true
+
+[params]
+    description = "Books, paper series and a glossary on machine learning, language and computer systems."
+
+# Cloudflare wants the file named exactly "_redirects", with no extension.
+[mediaTypes."text/redirects"]
+    delimiter = ""
+
+[outputFormats.redirects]
+    mediaType = "text/redirects"
+    baseName = "_redirects"
+    isPlainText = true
+    notAlternative = true
+
+# The small fragment a glossary preview shows (glossary/page.card.html), at <entry>/card.html.
+# Enabled for glossary entries only, by the cascade in content/glossary/_index.md.
+[outputFormats.card]
+    mediaType = "text/html"
+    baseName = "card"
+    isHTML = true
+    notAlternative = true
+
+[outputs]
+    home = ["html", "rss", "redirects"]
+
+[markup]
+    [markup.goldmark]
+        [markup.goldmark.renderer]
+            # Raw HTML is still needed by the inline SVGs in the deep-learning book.
+            unsafe = true
+        # Math goes to layouts/_markup/render-passthrough.html untouched, and is rendered there
+        # at build time. Without this, Goldmark eats backslash escapes inside formulas.
+        [markup.goldmark.extensions.passthrough]
+            enable = true
+            [markup.goldmark.extensions.passthrough.delimiters]
+                block  = [['$$', '$$'], ['\[', '\]']]
+                inline = [['$', '$'], ['\(', '\)']]
+    [markup.highlight]
+        noClasses = false
+        lineNos = false
+        codeFences = true
+        guessSyntax = true
+        tabWidth = 4
+    [markup.tableOfContents]
+        startLevel = 2
+        endLevel = 4
+        ordered = false
+
+[menu]
+    [[menu.main]]
+        name = "Books"
+        url = "/books/"
+        weight = 1
+    [[menu.main]]
+        name = "Series"
+        url = "/series/"
+        weight = 2
+    [[menu.main]]
+        name = "Glossary"
+        url = "/glossary/"
+        weight = 3

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}" dir="{{ or site.Language.Direction `ltr` }}" data-theme="light">
+<head>
+  {{ partial "head.html" . }}
+</head>
+<body>
+  <header class="site-header">
+    {{ partial "header.html" . }}
+  </header>
+
+  <div class="page-wrapper">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    {{ block "main" . }}{{ end }}
+
+    <footer class="site-footer">
+      <span>{{ site.Title }}</span>
+      <ul class="footer__links">
+        {{ with site.GetPage "/about" }}<li><a href="{{ .RelPermalink }}">About this site</a></li>{{ end }}
+        {{ with site.Home.OutputFormats.Get "rss" }}<li><a href="{{ .RelPermalink }}">RSS</a></li>{{ end }}
+      </ul>
+    </footer>
+
+    <!-- Search overlay -->
+    <div class="search-overlay" id="searchOverlay" aria-hidden="true">
+      <div class="search-modal" role="dialog" aria-label="Search">
+        <div class="search-modal__header">
+          <div id="search"></div>
+        </div>
+      </div>
+    </div>
+    <link href="/pagefind/pagefind-ui.css" rel="stylesheet">
+    <script src="/pagefind/pagefind-ui.js"></script>
+
+
+    {{/* Mermaid */}}
+    {{ if .Store.Get "hasMermaid" }}
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+      mermaid.initialize({ startOnLoad: true, theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default' });
+    </script>
+    {{ end }}
+
+
+  </div>
+</body>
+</html>

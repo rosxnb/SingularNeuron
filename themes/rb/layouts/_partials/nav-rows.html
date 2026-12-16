@@ -1,0 +1,6 @@
+{{- /* Numbered chapter links. @context {slice} rows (dict n, page)  {page} current */ -}}
+<ol class="tree__rows">
+  {{- range .rows }}
+  <li><a href="{{ .page.RelPermalink }}"{{ if eq .page.RelPermalink $.current.RelPermalink }} aria-current="page"{{ end }}><span class="tree__num">{{ .n }}</span>{{ .page.LinkTitle }}{{ if .page.Draft }} <span class="badge">draft</span>{{ end }}</a></li>
+  {{- end }}
+</ol>

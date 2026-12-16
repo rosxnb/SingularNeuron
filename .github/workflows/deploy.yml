@@ -1,0 +1,80 @@
+# Builds the site and uploads it to Cloudflare Pages.
+#   main          → production  (https://singularneuron.pages.dev)
+#   other branch  → preview     (https://<branch>.singularneuron.pages.dev), drafts and future posts included
+#
+# Needs, in the repository settings:
+#   secrets.CLOUDFLARE_API_TOKEN   token with "Cloudflare Pages: Edit"
+#   secrets.CLOUDFLARE_ACCOUNT_ID
+name: Deploy
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HUGO_VERSION: "0.165.0"
+  PAGEFIND_VERSION: "1.6.0"
+  PAGES_PROJECT: "singularneuron"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      # "true" or "false": whether the token secret exists (a step's `if` cannot read secrets).
+      HAS_CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - name: Checkout (full history, for "Updated" dates)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Hugo
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: ${{ env.HUGO_VERSION }}
+          extended: true
+
+      - name: Set up Dart Sass
+        run: sudo snap install dart-sass
+
+      - name: Build
+        run: |
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then
+            hugo --gc --minify
+          else
+            hugo --gc --minify --buildDrafts --buildFuture
+            # Previews must never be indexed by search engines.
+            printf '/*\n  X-Robots-Tag: noindex\n' >> public/_headers
+          fi
+
+      - name: Check media sizes
+        # Cloudflare Pages refuses files over 25 MiB. Keep clips under about 5 MB.
+        run: |
+          big=$(find public -type f -size +20M)
+          if [ -n "$big" ]; then echo "::error::Files over 20 MB:"; echo "$big"; exit 1; fi
+          find public -type f -size +10M -exec echo "::warning file={}::over 10 MB" \;
+
+      - name: Note a skipped upload
+        if: env.HAS_CF_TOKEN != 'true'
+        run: echo "::notice::No CLOUDFLARE_API_TOKEN secret, so the site was built but not uploaded."
+
+      - name: Build the search index
+        run: npx -y pagefind@${PAGEFIND_VERSION} --site public
+
+      - name: Upload to Cloudflare Pages
+        # Skipped, with a note, until the repository has the Cloudflare secrets.
+        if: env.HAS_CF_TOKEN == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          wranglerVersion: "4.175.0"
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy public --project-name=${{ env.PAGES_PROJECT }} --branch=${{ github.ref_name }}

@@ -1,0 +1,17 @@
+{{- /* main.js on every page (blocking: it sets the theme before first paint); portal.js, deferred,
+       only on pages that show glossary previews. */ -}}
+{{- $scripts := slice "js/main.js" -}}
+{{- if partial "has-previews.html" . }}{{ $scripts = $scripts | append "js/portal.js" }}{{ end -}}
+{{- range $name := $scripts }}
+  {{- with resources.Get $name }}
+    {{- $opts := dict "minify" (not hugo.IsDevelopment) "sourceMap" (cond hugo.IsDevelopment "external" "") "targetPath" $name }}
+    {{- with . | js.Build $opts }}
+      {{- $defer := ne $name "js/main.js" }}
+      {{- if hugo.IsDevelopment }}
+<script src="{{ .RelPermalink }}"{{ if $defer }} defer{{ end }}></script>
+      {{- else }}{{ with . | fingerprint }}
+<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous"{{ if $defer }} defer{{ end }}></script>
+      {{- end }}{{ end }}
+    {{- end }}
+  {{- end }}
+{{- end }}

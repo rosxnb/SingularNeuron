@@ -1,0 +1,72 @@
+{{ define "main" }}
+{{- if .Parent.IsHome -}}
+{{- /* /books/ */ -}}
+<div class="layout layout--full">
+  <main class="main-content hub">
+    <header class="hub__hero">
+      <h1 class="hub__title">{{ .Title }}</h1>
+      {{ with .Description }}<p class="hub__lead">{{ . }}</p>{{ end }}
+    </header>
+    {{ partial "book-cards.html" .Sections.ByWeight }}
+  </main>
+</div>
+{{- else -}}
+{{- /* A book's landing page: one card per part, or one card per chapter when the book has no parts. */ -}}
+{{- $groups := partial "book-groups.html" . -}}
+{{- $chapters := .RegularPages.ByWeight -}}
+{{- $named := where $groups "name" "!=" "" -}}
+{{- $mins := 0 }}{{ range $chapters }}{{ $mins = add $mins .ReadingTime }}{{ end -}}
+<div class="layout layout--full">
+  <main class="main-content hub">
+    {{ partial "breadcrumbs.html" . }}
+    <header class="hub__hero">
+      <div class="eyebrow">Book</div>
+      <h1 class="hub__title">{{ .Title }}</h1>
+      {{ with .Description }}<p class="hub__lead">{{ . }}</p>{{ end }}
+      <div class="hub__meta">
+        {{ len $chapters }} chapter{{ if ne (len $chapters) 1 }}s{{ end }}
+        {{- with $named }} · {{ len . }} part{{ if ne (len .) 1 }}s{{ end }}{{ end }} · about {{ $mins }} min of reading
+      </div>
+      {{ with index $chapters 0 }}<a class="btn" href="{{ .RelPermalink }}">Start reading<svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></a>{{ end }}
+    </header>
+    {{ with .Content }}<div class="prose hub__intro">{{ . }}</div>{{ end }}
+
+    {{- if $named }}
+    <h2 class="hub__h">Parts</h2>
+    <div class="cards">
+      {{- range $groups }}
+      <section class="card card--part">
+        <div class="card__eyebrow">{{ if .name }}Part {{ .partNumber }}{{ else }}Before the parts{{ end }}</div>
+        <h3 class="card__title">{{ .name | default "Introduction" }}</h3>
+        {{ with .description }}<p class="card__desc">{{ . }}</p>{{ end }}
+        <ol class="card__links">
+          {{- range .rows }}
+          <li><a href="{{ .page.RelPermalink }}"><span class="card__num">{{ .n }}</span><span class="card__link-title">{{ .page.LinkTitle }}{{ if .page.Draft }} <span class="badge">draft</span>{{ end }}</span><span class="card__time">{{ .page.ReadingTime }} min</span></a></li>
+          {{- end }}
+        </ol>
+      </section>
+      {{- end }}
+    </div>
+    {{- else }}
+    <h2 class="hub__h">Chapters</h2>
+    <div class="cards">
+      {{- range $i, $c := $chapters }}
+      <a class="card card--link" href="{{ $c.RelPermalink }}">
+        <div class="card__eyebrow">Chapter {{ add $i 1 }} · {{ $c.ReadingTime }} min{{ if $c.Draft }} · draft{{ end }}</div>
+        <h3 class="card__title">{{ $c.LinkTitle }}</h3>
+        {{ with $c.Description }}<p class="card__desc">{{ . }}</p>{{ end }}
+      </a>
+      {{- end }}
+    </div>
+    {{- end }}
+
+    {{- $terms := slice -}}
+    {{- range $chapters }}{{ range partial "glossary-terms-used.html" . }}{{ if not (in $terms .) }}{{ $terms = $terms | append . }}{{ end }}{{ end }}{{ end -}}
+    {{- with $terms }}
+    <h2 class="hub__h">Terms you'll meet</h2>
+    <ul class="chips">{{ range sort . "Title" }}<li><a class="xref xref--term" href="{{ .RelPermalink }}"{{ with .OutputFormats.Get "card" }} data-card="{{ .RelPermalink }}"{{ end }}>{{ .LinkTitle }}</a></li>{{ end }}</ul>
+    {{- end }}
+  </main>
+</div>
+{{- end -}}
+{{ end }}

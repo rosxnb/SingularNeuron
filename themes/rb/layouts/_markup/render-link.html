@@ -1,0 +1,50 @@
+{{- /*
+Every Markdown link passes through here.
+
+  [softmax](g:softmax)     glossary term: links to /glossary/softmax/ and gets the term style.
+  [text](../mlp/)          internal page, resolved relative to this page.
+  [code](BinaryTree.cpp)   a file in this page's bundle.
+  [text](#heading)         a heading on this page.
+  [text](https://…)        external, left as written.
+
+A link that resolves to nothing is a build error on published pages and a warning on drafts,
+so a draft can use terms that have no glossary entry yet.
+*/ -}}
+{{- $p := .PageInner -}}
+{{- $u := urls.Parse .Destination -}}
+{{- $href := $u.String -}}
+{{- $class := "" -}}
+{{- $missing := "" -}}
+{{- $card := "" -}}
+{{- if eq $u.Scheme "g" -}}
+  {{- $key := $u.Opaque | default $u.Path -}}
+  {{- with site.GetPage (printf "/glossary/%s" $key) -}}
+    {{- $href = .RelPermalink -}}
+    {{- with $u.Fragment }}{{ $href = printf "%s#%s" $href . }}{{ end -}}
+    {{- $class = "xref xref--term" -}}
+    {{- with .OutputFormats.Get "card" }}{{ $card = .RelPermalink }}{{ end -}}
+  {{- else -}}
+    {{- $missing = printf "glossary term %q has no entry (expected content/glossary/%s/index.md)" $key $key -}}
+  {{- end -}}
+{{- else if strings.HasPrefix $u.String "#" -}}
+  {{- $href = printf "%s#%s" $p.RelPermalink $u.Fragment -}}
+{{- else if and $href (not $u.IsAbs) -}}
+  {{- $path := strings.TrimPrefix "./" $u.Path -}}
+  {{- /* "../mlp/" means the page at ../mlp, as a browser would read it from this page's URL. */ -}}
+  {{- $pagePath := strings.TrimSuffix "/" $path -}}
+  {{- if not (strings.HasPrefix $pagePath "/") }}{{ $pagePath = path.Join $p.Path $pagePath }}{{ end -}}
+  {{- with or ($p.Resources.Get $path) (site.GetPage $pagePath) (resources.Get $path) -}}
+    {{- $href = .RelPermalink -}}
+    {{- with $u.RawQuery }}{{ $href = printf "%s?%s" $href . }}{{ end -}}
+    {{- with $u.Fragment }}{{ $href = printf "%s#%s" $href . }}{{ end -}}
+  {{- else -}}
+    {{- $missing = printf "link target %q does not exist" .Destination -}}
+  {{- end -}}
+{{- end -}}
+{{- with $missing -}}
+  {{- if $p.Draft }}{{ warnf "%s: %s" $.Position . }}{{ else }}{{ errorf "%s: %s" $.Position . }}{{ end -}}
+  <a class="xref xref--missing" title="{{ . }}">{{ $.Text }}</a>
+{{- else -}}
+  <a href="{{ $href }}"{{ with $class }} class="{{ . }}"{{ end }}{{ with $card }} data-card="{{ . }}"{{ end }}{{ with $.Title }} title="{{ . }}"{{ end }}{{ if $u.IsAbs }} rel="noopener"{{ end }}>{{ $.Text }}</a>
+{{- end -}}
+{{- /**/ -}}

@@ -1,0 +1,5 @@
+{{- /*
+A ```math fenced block, rendered as display math at build time.
+Use \\ inside \begin{aligned} to break one display across several lines.
+*/ -}}
+<div class="math-block">{{ partial "math.html" (dict "tex" (trim .Inner "\n") "display" true "pos" .Position) }}</div>

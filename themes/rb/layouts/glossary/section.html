@@ -1,0 +1,56 @@
+{{ define "main" }}
+{{- /* A–Z index with a letter jump bar and a domain filter (the filter works without JS as plain anchors). */ -}}
+{{- $entries := sort .RegularPages "Title" -}}
+{{- $domains := slice -}}
+{{- range $entries }}{{ range .Params.domain }}{{ if not (in $domains .) }}{{ $domains = $domains | append . }}{{ end }}{{ end }}{{ end -}}
+<div class="layout layout--full">
+  <main class="main-content hub">
+    <header class="hub__hero">
+      <h1 class="hub__title">{{ .Title }}</h1>
+      {{ with .Description }}<p class="hub__lead">{{ . }}</p>{{ end }}
+    </header>
+    {{- with $domains }}
+    <div class="chips glossary-filter" role="group" aria-label="Filter by domain" hidden>
+      <button type="button" class="chip is-on" data-domain="">All</button>
+      {{- range sort . }}<button type="button" class="chip" data-domain="{{ . }}">{{ . | strings.FirstUpper }}</button>{{ end }}
+    </div>
+    {{- end }}
+    {{- $letters := slice -}}
+    {{- range $entries }}{{ $l := substr .Title 0 1 | upper }}{{ if not (in $letters $l) }}{{ $letters = $letters | append $l }}{{ end }}{{ end }}
+    <nav class="az" aria-label="Jump to letter">{{ range $letters }}<a href="#letter-{{ . }}">{{ . }}</a>{{ end }}</nav>
+    {{- range $letters }}
+    {{- $l := . }}
+    <section class="az__group" id="letter-{{ $l }}">
+      <h2 class="az__letter">{{ $l }}</h2>
+      <dl class="az__list">
+        {{- range $entries }}{{ if eq (substr .Title 0 1 | upper) $l }}
+        <div class="az__entry" data-domains="{{ delimit (.Params.domain | default slice) " " }}">
+          <dt><a href="{{ .RelPermalink }}">{{ .Title }}</a></dt>
+          <dd>{{ with .Params.summary }}{{ . | $.RenderString }}{{ end }}</dd>
+        </div>
+        {{- end }}{{ end }}
+      </dl>
+    </section>
+    {{- end }}
+  </main>
+</div>
+<script>
+  (function () {
+    var bar = document.querySelector('.glossary-filter');
+    if (!bar) return;
+    bar.hidden = false;
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-domain]');
+      if (!b) return;
+      bar.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('is-on', c === b); });
+      var d = b.dataset.domain;
+      document.querySelectorAll('.az__entry').forEach(function (el) {
+        el.hidden = d && (' ' + el.dataset.domains + ' ').indexOf(' ' + d + ' ') < 0;
+      });
+      document.querySelectorAll('.az__group').forEach(function (g) {
+        g.hidden = !g.querySelector('.az__entry:not([hidden])');
+      });
+    });
+  })();
+</script>
+{{ end }}

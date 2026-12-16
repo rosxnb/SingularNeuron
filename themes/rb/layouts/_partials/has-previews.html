@@ -1,0 +1,6 @@
+{{- /* Whether a page shows glossary previews: it links a term, it is an entry with related terms,
+       or it is a book's landing page (its "Terms you'll meet"). */ -}}
+{{- $yes := gt (len (partial "glossary-terms-used.html" .)) 0 -}}
+{{- if and .IsPage (eq .Section "glossary") .Params.related }}{{ $yes = true }}{{ end -}}
+{{- if and .IsSection (eq .Section "books") (not .Parent.IsHome) }}{{ $yes = true }}{{ end -}}
+{{- return $yes -}}

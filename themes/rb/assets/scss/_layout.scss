@@ -1,0 +1,250 @@
+// ─── Page shell ────────────────────────────────────────────────────────────────
+.page-wrapper {
+  padding-top: $header-height;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+// ─── Three-column layout ───────────────────────────────────────────────────────
+.layout {
+  // The rails and the air between them scale with the viewport. Fixed widths
+  // would spend every pixel lost on a narrower window out of the text column,
+  // which is the one part of the page that cannot afford it.
+  // The rails sit at the window's edges and the reading column is centred in the space
+  // between them, so on a wide screen the navigation stays out of the reader's eyeline.
+  --rail-left:  clamp(270px, 20vw, #{$sidebar-width});
+  --rail-right: clamp(230px, 17vw, #{$toc-width});
+  // Inner padding of the rails, larger on the side that meets the window edge.
+  --rail-pad-outer: clamp(#{$space-6}, 2.6vw, #{$space-12});
+  --rail-pad-inner: #{$space-6};
+  --rail-gap:   0px;
+
+  display: grid;
+  grid-template-columns: var(--rail-left) 1fr var(--rail-right);
+  grid-template-areas: "sidebar main toc";
+  // Columns need air between them: without a gap the sidebar rule and the TOC
+  // sit right on the edge of the text they frame.
+  column-gap: var(--rail-gap);
+  row-gap: 0;
+  width: 100%;
+  flex: 1;
+  align-items: start;
+
+  // The sidebar yields its column before the TOC does — on a narrow screen the
+  // page you are reading matters more than the section you found it in.
+  @media (max-width: $bp-sidebar) {
+    grid-template-columns: 1fr var(--rail-right);
+    grid-template-areas: "main toc";
+  }
+
+  @media (max-width: $bp-toc) {
+    grid-template-columns: 1fr;
+    grid-template-areas: "main";
+  }
+}
+
+// ─── Left sidebar ──────────────────────────────────────────────────────────────
+// Below $bp-sidebar it minimizes itself: it leaves the grid, parks off the left
+// edge, and slides back over the content when the header toggle asks for it.
+.sidebar {
+  grid-area: sidebar;
+  position: sticky;
+  top: $header-height;
+  height: calc(100vh - #{$header-height});
+  // The panes inside scroll on their own; see .panes in _library.scss.
+  overflow: hidden;
+  padding: 0;
+  border-right: 1px solid var(--border);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+
+  &:focus { outline: none; }
+
+  @media (max-width: $bp-sidebar) {
+    position: fixed;
+    top: $header-height;
+    left: 0;
+    width: min(#{$sidebar-width + $space-8}, 82vw);
+    background-color: var(--bg);
+    z-index: 100;
+    box-shadow: var(--shadow-md);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.22s ease, visibility 0s linear 0.22s;
+
+    &.is-open {
+      transform: translateX(0);
+      visibility: visible;
+      transition: transform 0.22s ease;
+    }
+  }
+}
+
+.sidebar__title {
+  font-size: $font-size-xs;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary);
+  padding: $space-2 $space-3;
+  margin-bottom: $space-2;
+}
+
+.sidebar__section {
+  margin-bottom: $space-5;
+}
+
+.sidebar__nav {
+  list-style: none;
+  padding: 0;
+}
+
+.sidebar__nav-item {
+  margin-bottom: 0;
+
+  a {
+    display: block;
+    padding: $space-2 $space-3;
+    font-size: $font-size-sm;
+    color: var(--text-secondary);
+    border-radius: $radius-sm;
+    transition: background-color 0.15s, color 0.15s;
+    line-height: 1.4;
+
+    &:hover {
+      background-color: var(--bg-secondary);
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    &.active {
+      background-color: var(--accent-muted);
+      color: var(--accent);
+      font-weight: 500;
+    }
+  }
+}
+
+// ─── Main content area ─────────────────────────────────────────────────────────
+.main-content {
+  // Derived from the gutter rather than guessed, so the text inside lands on
+  // exactly $content-max however wide the padding has grown.
+  --gutter: clamp(#{$space-6}, 2.4vw, #{$space-12});
+
+  grid-area: main;
+  min-width: 0;
+  padding: $space-10 var(--gutter);
+  max-width: min(calc(#{$content-max} + 2 * var(--gutter)), 90vw);
+  // Any slack left in the column is split evenly rather than dumped on the TOC
+  // side, so the text stays optically centred between the two rails.
+  margin-inline: auto;
+  width: 100%;
+
+  @media (max-width: $bp-md) {
+    --gutter: #{$space-4};
+    padding: $space-6 var(--gutter);
+  }
+}
+
+// ─── Right TOC ─────────────────────────────────────────────────────────────────
+.toc-aside {
+  grid-area: toc;
+  position: sticky;
+  top: $header-height;
+  height: calc(100vh - #{$header-height});
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+  overflow: hidden;
+  padding: $space-10 var(--rail-pad-outer) $space-6 var(--rail-pad-inner);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+
+  @media (max-width: $bp-toc) {
+    display: none;
+  }
+}
+
+// ─── No-sidebar layout (home, taxonomy, etc.) ──────────────────────────────────
+.layout--full {
+  grid-template-columns: 1fr;
+  grid-template-areas: "main";
+
+  .main-content {
+    max-width: $page-max;
+    padding: $space-10 var(--gutter);
+  }
+}
+
+// ─── Content width limiter inside main ─────────────────────────────────────────
+.prose {
+  max-width: $content-max;
+}
+
+// ─── Page footer ───────────────────────────────────────────────────────────────
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding: $space-6 $space-8;
+  color: var(--text-tertiary);
+  font-size: $font-size-sm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: $space-4;
+  flex-wrap: wrap;
+
+  @media (max-width: $bp-md) {
+    padding: $space-4;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  a {
+    color: var(--text-tertiary);
+    &:hover { color: var(--accent); }
+  }
+}
+
+.footer__links {
+  display: flex;
+  gap: $space-5;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  li { margin: 0; }
+}
+
+// ─── Sidebar overlay scrim ─────────────────────────────────────────────────────
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  top: $header-height;
+  background: rgba(0,0,0,0.45);
+  z-index: 99;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.22s ease, visibility 0s linear 0.22s;
+
+  @media (max-width: $bp-sidebar) {
+    &.is-open {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.22s ease;
+    }
+  }
+}
+
+// The page must not scroll behind an expanded sidebar.
+body.is-sidebar-open {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar-overlay {
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+  }
+}

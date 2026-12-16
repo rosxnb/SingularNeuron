@@ -1,0 +1,13 @@
+{{- /*
+Map of glossary key to the pages that link to it with (g:key). Built once per build:
+call it with partialCached "glossary-backlinks.html" "all".
+*/ -}}
+{{- $map := dict -}}
+{{- range site.RegularPages -}}
+  {{- $p := . -}}
+  {{- range partial "glossary-terms-used.html" $p -}}
+    {{- $k := .File.ContentBaseName -}}
+    {{- $map = merge $map (dict $k ((index $map $k | default slice) | append $p)) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $map -}}

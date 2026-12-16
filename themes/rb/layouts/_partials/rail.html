@@ -1,0 +1,11 @@
+{{- /* The right rail: the page's own headings, nothing else. */ -}}
+{{- $toc := .TableOfContents -}}
+<aside class="toc-aside rail" aria-label="On this page">
+  {{- if findRE `<li>` $toc 1 }}
+  <nav class="toc" aria-labelledby="tocTitle">
+    <div class="toc__title" id="tocTitle">On this page</div>
+    <div class="toc__nav" id="tocNav">{{ $toc }}</div>
+    <div class="toc__progress" aria-hidden="true"><div class="toc__progress-bar" id="tocProgressBar"></div></div>
+  </nav>
+  {{- end }}
+</aside>

@@ -1,0 +1,69 @@
+{{- /*
+The left rail: the contents of where the reader is (this book, this series, or the glossary),
+with a search box scoped to it. Typing filters the list by title at once and, on the built site,
+also searches the text of every page in scope (Pagefind, filtered by `scope`; see scope-filter.html).
+
+@context {page} The page being rendered.
+*/ -}}
+{{- $p := . -}}
+{{- $kind := .Section -}}
+{{- $local := .CurrentSection -}}
+{{- if eq $kind "glossary" }}{{ $local = site.GetPage "/glossary" }}{{ end -}}
+{{- $noun := index (dict "books" "book" "series" "series" "glossary" "glossary") $kind | default "section" -}}
+<aside class="sidebar" id="sidebar" aria-label="{{ $local.Title }} contents" tabindex="-1">
+  <div class="nav">
+    <div class="nav__head">
+      <div class="nav__top">
+        <a class="nav__title{{ if eq $p.RelPermalink $local.RelPermalink }} is-current{{ end }}" href="{{ $local.RelPermalink }}">{{ $local.Title }}</a>
+        <button class="nav__collapse" type="button" data-nav-toggle aria-controls="sidebar" aria-expanded="true" aria-label="Collapse the contents" title="Collapse the contents">
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m8 3-5 5 5 5M13 3 8 8l5 5"/></svg>
+        </button>
+      </div>
+      <div class="nav__meta">
+        {{- if eq $kind "books" }}{{ len $local.RegularPages }} chapters
+        {{- else if eq $kind "series" }}{{ len $local.RegularPages }} paper{{ if ne (len $local.RegularPages) 1 }}s{{ end }}
+        {{- else }}{{ len $local.RegularPages }} entries{{ end -}}
+      </div>
+      <div class="navsearch" data-scope="{{ $local.RelPermalink }}" data-pagefind="{{ "pagefind/pagefind.js" | relURL }}" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" class="navsearch__input" placeholder="Search this {{ $noun }}" aria-label="Search {{ $local.Title }}" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+    <div class="navsearch__results" aria-live="polite" hidden></div>
+
+    <nav class="nav__tree" aria-label="{{ $local.Title }}">
+    {{- if eq $kind "books" }}
+      {{- range partial "book-groups.html" $local }}
+      {{- $here := false }}{{ range .rows }}{{ if eq .page.RelPermalink $p.RelPermalink }}{{ $here = true }}{{ end }}{{ end }}
+      {{- if .name }}
+      <details class="tree__part"{{ if or $here (not $p.IsPage) }} open{{ end }}>
+        <summary><span class="tree__partno">Part {{ .partNumber }}</span>{{ .name }}</summary>
+        {{ partial "nav-rows.html" (dict "rows" .rows "current" $p) }}
+      </details>
+      {{- else }}
+      {{ partial "nav-rows.html" (dict "rows" .rows "current" $p) }}
+      {{- end }}
+      {{- end }}
+    {{- else if eq $kind "series" }}
+      <ol class="tree__rows">
+        <li><a href="{{ $local.RelPermalink }}"{{ if eq $local.RelPermalink $p.RelPermalink }} aria-current="page"{{ end }}><span class="tree__num"></span>Overview</a></li>
+        {{- range partial "papers.html" $local }}
+        <li><a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $p.RelPermalink }} aria-current="page"{{ end }}><span class="tree__num tree__num--year">{{ .Params.paper.year }}</span>{{ partial "paper-short.html" . }}</a></li>
+        {{- end }}
+      </ol>
+    {{- else if eq $kind "glossary" }}
+      <ol class="tree__rows">
+        {{- range sort $local.RegularPages "Title" }}
+        <li><a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $p.RelPermalink }} aria-current="page"{{ end }}>{{ .Title }}</a></li>
+        {{- end }}
+      </ol>
+    {{- end }}
+    </nav>
+  </div>
+  {{- /* Shown only while the contents are collapsed: hovering it slides them out over the page,
+         clicking it brings them back for good. */}}
+  <button class="nav__rail" type="button" data-nav-toggle aria-controls="sidebar" aria-expanded="false" aria-label="Expand the contents" title="Expand the contents">
+    <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3 3 5 5-5 5M8 3l5 5-5 5"/></svg>
+    <span class="nav__rail-label">Contents</span>
+  </button>
+</aside>

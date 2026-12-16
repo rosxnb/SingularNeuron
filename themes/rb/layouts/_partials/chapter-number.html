@@ -1,0 +1,6 @@
+{{- /* A chapter's number: its position in its book's weight order. Returns an int (0 if not found). */ -}}
+{{- $n := 0 -}}
+{{- range $i, $c := .CurrentSection.RegularPages.ByWeight -}}
+  {{- if eq $c.RelPermalink $.RelPermalink }}{{ $n = add $i 1 }}{{ end -}}
+{{- end -}}
+{{- return $n -}}

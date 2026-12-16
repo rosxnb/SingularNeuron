@@ -1,0 +1,14 @@
+{{- /* One card per book. @context {slice} book sections */ -}}
+<div class="cards cards--books">
+  {{- range . }}
+  {{- $groups := partial "book-groups.html" . }}
+  {{- $n := len .RegularPages }}
+  <a class="card card--link card--book" href="{{ .RelPermalink }}">
+    <div class="card__eyebrow">Book · {{ $n }} chapter{{ if ne $n 1 }}s{{ end }}</div>
+    <h3 class="card__title">{{ .Title }}</h3>
+    {{ with .Description }}<p class="card__desc">{{ . }}</p>{{ end }}
+    {{- $names := slice }}{{ range $groups }}{{ with .name }}{{ $names = $names | append . }}{{ end }}{{ end }}
+    {{ with $names }}<div class="card__foot">{{ delimit . " · " }}</div>{{ end }}
+  </a>
+  {{- end }}
+</div>

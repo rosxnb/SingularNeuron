@@ -1,0 +1,12 @@
+{{- /*
+Cloudflare Pages _redirects, generated from page `aliases`. Empty until a page is renamed:
+then add its old path to `aliases` and the old URL answers with a 301.
+Both the bare and the trailing-slash form are listed, since either may be linked.
+*/ -}}
+{{- range site.Pages }}{{ $to := .RelPermalink }}{{ range .Aliases }}
+{{- $a := strings.TrimSuffix "/" . }}
+{{ $a }} {{ $to }} 301
+{{- if not (strings.Contains (path.Base $a) ".") }}
+{{ $a }}/ {{ $to }} 301
+{{- end }}
+{{- end }}{{ end }}

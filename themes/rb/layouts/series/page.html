@@ -1,0 +1,21 @@
+{{ define "main" }}
+{{- $series := .CurrentSection -}}
+<div class="layout">
+  {{ partial "nav-local.html" . }}
+  <main class="main-content">
+    {{ partial "breadcrumbs.html" . }}
+    <article data-pagefind-body data-pagefind-filter="type:Paper" data-pagefind-meta="series:{{ $series.Title }}">
+      {{ partial "scope-filter.html" . }}
+      <header class="article-header">
+        <div class="eyebrow eyebrow--paper" data-pagefind-ignore>Paper{{ with .Params.paper.year }} · {{ . }}{{ end }}</div>
+        <h1 class="article-title">{{ .Title }}</h1>
+        {{ partial "article-meta.html" . }}
+      </header>
+      {{ partial "paper-card.html" . }}
+      <div class="prose">{{ .Content }}</div>
+    </article>
+    {{ partial "pager.html" (dict "list" (partial "papers.html" $series) "current" . "label" "Paper" "up" $series) }}
+  </main>
+  {{ partial "rail.html" . }}
+</div>
+{{ end }}

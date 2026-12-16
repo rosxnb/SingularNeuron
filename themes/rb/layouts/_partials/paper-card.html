@@ -1,0 +1,19 @@
+{{- /* The paper's citation card from its [paper] front matter. @context {page} a paper walkthrough. */ -}}
+{{- with .Params.paper -}}
+<div class="paper-card">
+  {{- with .role }}<div class="paper-card__role">{{ . }}</div>{{ end }}
+  <div class="paper-card__title">{{ .title | default $.Title }}</div>
+  <div class="paper-card__meta">
+    {{- delimit (.authors | default slice) ", " -}}
+    {{- with .venue }} · {{ . }}{{ end }}{{ with .year }}, {{ . }}{{ end -}}
+  </div>
+  {{- with .tldr }}<p class="paper-card__tldr">{{ . | $.RenderString }}</p>{{ end }}
+  {{- if or .url .pdf .code }}
+  <div class="paper-card__links">
+    {{- with .url }}<a href="{{ . }}" rel="noopener">Paper</a>{{ end }}
+    {{- with .pdf }}<a href="{{ . }}" rel="noopener">PDF</a>{{ end }}
+    {{- with .code }}<a href="{{ . }}" rel="noopener">Code</a>{{ end }}
+  </div>
+  {{- end }}
+</div>
+{{- end -}}

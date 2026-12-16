@@ -1,0 +1,2 @@
+{{- /* $…$, $$…$$, \(…\) and \[…\] from the Goldmark passthrough extension (see hugo.toml). */ -}}
+{{- partial "math.html" (dict "tex" .Inner "display" (eq .Type "block") "pos" .Position) -}}

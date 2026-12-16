@@ -1,0 +1,11 @@
+{{- /* Breadcrumb trail of the page's ancestors (home excluded), plus the chapter's part. */ -}}
+{{- $trail := slice -}}
+{{- range .Ancestors.Reverse }}{{ if not .IsHome }}{{ $trail = $trail | append . }}{{ end }}{{ end -}}
+{{- with $trail -}}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol>
+    {{- range . }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}
+    {{- if and $.IsPage (eq $.Section "books") }}{{ with $.Params.part }}<li><span>{{ . }}</span></li>{{ end }}{{ end }}
+  </ol>
+</nav>
+{{- end -}}

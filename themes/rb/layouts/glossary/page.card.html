@@ -1,0 +1,12 @@
+{{- /*
+The fragment the right-rail preview (and the mobile sheet) shows for this entry: title, aliases,
+summary, and the entry's opening paragraphs up to its first heading. Fetched by assets/js/portal.js.
+*/ -}}
+{{- $lead := index (split .Content "<h2") 0 -}}
+<article class="peekcard">
+  <h3 class="peekcard__title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+  {{- with .Params.aka }}<div class="peekcard__aka">Also called {{ delimit . ", " " or " }}</div>{{ end }}
+  {{- with .Params.summary }}<p class="peekcard__summary">{{ . | $.RenderString }}</p>{{ end }}
+  {{- with trim $lead " \n" }}<div class="peekcard__lead prose">{{ . | safeHTML }}</div>{{ end }}
+  <a class="peekcard__more" href="{{ .RelPermalink }}">Read the full entry<svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></a>
+</article>

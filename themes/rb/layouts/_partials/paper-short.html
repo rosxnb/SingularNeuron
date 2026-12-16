@@ -1,0 +1,8 @@
+{{- /* "McCulloch & Pitts", "Hebb", "Vaswani et al.": surnames from [paper].authors, else the page title. */ -}}
+{{- $a := .Params.paper.authors | default slice -}}
+{{- $last := slice -}}
+{{- range $a }}{{ $last = $last | append (index (split . " ") (sub (len (split . " ")) 1)) }}{{ end -}}
+{{- if eq (len $last) 0 }}{{ .LinkTitle -}}
+{{- else if eq (len $last) 1 }}{{ index $last 0 -}}
+{{- else if eq (len $last) 2 }}{{ index $last 0 }} &amp; {{ index $last 1 -}}
+{{- else }}{{ index $last 0 }} et al.{{ end -}}

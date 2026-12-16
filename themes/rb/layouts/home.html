@@ -1,0 +1,55 @@
+{{ define "main" }}
+{{- $books := (site.GetPage "/books").Sections.ByWeight -}}
+{{- $series := (site.GetPage "/series").Sections.ByWeight -}}
+{{- $glossary := (site.GetPage "/glossary").RegularPages -}}
+<div class="layout layout--full">
+  <main class="main-content hub home">
+    <header class="hub__hero home__hero">
+      <h1 class="hub__title">{{ site.Title }}</h1>
+      <p class="hub__lead">{{ site.Params.description }}</p>
+      <button class="home__search" type="button" data-open-search>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        Search chapters, papers and terms<kbd>/</kbd>
+      </button>
+    </header>
+
+    <div class="doors">
+      <a class="door" href="{{ "/books/" | relURL }}">
+        <span class="door__kind">Books</span>
+        <span class="door__desc">A subject taught in order, chapter by chapter.</span>
+        <span class="door__count">{{ len $books }} book{{ if ne (len $books) 1 }}s{{ end }}</span>
+      </a>
+      <a class="door door--series" href="{{ "/series/" | relURL }}">
+        <span class="door__kind">Series</span>
+        <span class="door__desc">A family of papers: the shared idea first, then each paper.</span>
+        <span class="door__count">{{ len $series }} series</span>
+      </a>
+      <a class="door door--glossary" href="{{ "/glossary/" | relURL }}">
+        <span class="door__kind">Glossary</span>
+        <span class="door__desc">One small concept per entry, a hover away from any chapter.</span>
+        <span class="door__count">{{ len $glossary }} entr{{ if eq (len $glossary) 1 }}y{{ else }}ies{{ end }}</span>
+      </a>
+    </div>
+
+    <h2 class="hub__h">Books</h2>
+    {{ partial "book-cards.html" $books }}
+
+    {{- $recent := where site.RegularPages "Section" "in" (slice "books" "series" "glossary") -}}
+    {{- with first 6 $recent.ByDate.Reverse }}
+    <h2 class="hub__h">Recently added</h2>
+    <ul class="recent">
+      {{- range . }}
+      <li>
+        <a href="{{ .RelPermalink }}">
+          <span class="kind kind--{{ .Section }}">{{ partial "kind-label.html" . }}</span>
+          <span class="recent__title">{{ .LinkTitle }}</span>
+          <span class="recent__where">{{ with .CurrentSection }}{{ .Title }}{{ end }}</span>
+          <time datetime="{{ .Date | time.Format `2006-01-02` }}">{{ .Date | time.Format ":date_medium" }}</time>
+        </a>
+      </li>
+      {{- end }}
+    </ul>
+    {{- end }}
+  </main>
+</div>
+{{ end }}

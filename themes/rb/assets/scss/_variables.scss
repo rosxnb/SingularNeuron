@@ -1,0 +1,156 @@
+// ─── Typography ────────────────────────────────────────────────────────────────
+// Textbook direction: a serif for reading, a humanist sans for everything around it.
+// Fonts are self-hosted in static/fonts (SIL OFL); see _fonts.scss.
+$font-serif:  "Literata", Georgia, "Times New Roman", serif;
+$font-sans:   "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+$font-mono:   "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+$font-size-base:   16px;   // UI text; reading text is $font-size-prose
+$font-size-prose:  18px;
+$font-size-sm:     14px;
+$font-size-xs:     12.5px;
+$font-size-lg:     19px;
+$font-size-xl:     24px;
+$font-size-2xl:    30px;
+$font-size-3xl:    40px;
+
+$line-height-base:  1.72;
+$line-height-tight: 1.25;
+$line-height-mono:  1.55;
+
+// ─── Spacing ───────────────────────────────────────────────────────────────────
+$space-1:  4px;
+$space-2:  8px;
+$space-3:  12px;
+$space-4:  16px;
+$space-5:  20px;
+$space-6:  24px;
+$space-8:  32px;
+$space-10: 40px;
+$space-12: 48px;
+$space-16: 64px;
+$space-20: 80px;
+$space-24: 96px;
+
+// ─── Layout ────────────────────────────────────────────────────────────────────
+$header-height:   56px;
+$sidebar-width:   320px;
+$toc-width:       320px;
+$content-max:     760px;    // about 75 characters of 18px Literata
+$page-max:        1520px;
+
+// ─── Border radius ─────────────────────────────────────────────────────────────
+// A printed book has square corners; 4px keeps cards from looking like buttons.
+$radius-sm:   3px;
+$radius-md:   4px;
+$radius-lg:   6px;
+$radius-xl:   8px;
+
+// ─── Breakpoints ───────────────────────────────────────────────────────────────
+$bp-sm:   640px;
+$bp-md:   768px;
+$bp-lg:   1024px;
+$bp-xl:   1280px;
+
+// ─── Layout thresholds ─────────────────────────────────────────────────────────
+// Where keeping a rail would leave the reading column under about 60 characters.
+// Keep $bp-sidebar in sync with assets/js/main.js and $bp-toc with assets/js/portal.js.
+$bp-sidebar: 1180px;   // below this the contents rail becomes a slide-over
+$bp-toc:     980px;    // below this the right rail leaves; previews use a bottom sheet
+
+// ─── Search ────────────────────────────────────────────────────────────────────
+$z-search: 500;
+
+// ─── Light ─────────────────────────────────────────────────────────────────────
+// Warm paper neutrals, an ink-blue accent for navigation, green for glossary terms and
+// plum for papers, so the colour of a link says where it goes.
+:root {
+  --bg:              #ffffff;
+  --bg-secondary:    #f6f4ef;
+  --bg-tertiary:     #ece8df;
+  --bg-elevated:     #ffffff;
+  --bg-code:         #1d1f22;
+  --bg-inline-code:  #f3f1ec;
+
+  --text:            #1c1b19;
+  --text-secondary:  #5f5b54;
+  --text-tertiary:   #8a857b;
+  --text-code:       #ece9e2;
+  --text-inline-code:#7a2e55;
+
+  --accent:          #1f4fa3;
+  --accent-hover:    #173d80;
+  --accent-muted:    #e9eef8;
+
+  --term:            #0d6b5b;
+  --term-muted:      #e5f2ee;
+  --paper:           #8a3563;
+
+  --border:          #e5e1d8;
+  --border-light:    #efece5;
+
+  --shadow-sm:       0 1px 2px rgba(28,27,25,.06);
+  --shadow-md:       0 6px 20px rgba(28,27,25,.10);
+
+  --callout-note:    #eef2fa;
+  --callout-note-border:    #1f4fa3;
+  --callout-tip:     #ebf5f1;
+  --callout-tip-border:     #0d6b5b;
+  --callout-warning: #fbf4e4;
+  --callout-warning-border: #a86b00;
+  --callout-danger:  #fbecec;
+  --callout-danger-border:  #b3261e;
+
+  --series-bar:      #8a3563;
+  --tag-bg:          #f3f1ec;
+  --tag-text:        #5f5b54;
+  --tag-bg-hover:    #ece8df;
+
+  color-scheme: light;
+}
+
+// ─── Dark ──────────────────────────────────────────────────────────────────────
+[data-theme="dark"] {
+  --bg:              #131416;
+  --bg-secondary:    #1a1c1f;
+  --bg-tertiary:     #23262a;
+  --bg-elevated:     #1c1e21;
+  --bg-code:         #0e0f11;
+  --bg-inline-code:  #23262a;
+
+  --text:            #ebe7df;
+  --text-secondary:  #a7a197;
+  --text-tertiary:   #7d786f;
+  --text-code:       #ebe7df;
+  --text-inline-code:#eaa0c8;
+
+  --accent:          #93b4ff;
+  --accent-hover:    #b4cbff;
+  --accent-muted:    #1c2436;
+
+  --term:            #62d2b9;
+  --term-muted:      #142723;
+  --paper:           #eaa0c8;
+
+  --border:          #2d2e31;
+  --border-light:    #232427;
+
+  --shadow-sm:       0 1px 2px rgba(0,0,0,.4);
+  --shadow-md:       0 6px 20px rgba(0,0,0,.5);
+
+  --callout-note:    #18202e;
+  --callout-note-border:    #93b4ff;
+  --callout-tip:     #14231f;
+  --callout-tip-border:     #62d2b9;
+  --callout-warning: #2a2210;
+  --callout-warning-border: #e0b15a;
+  --callout-danger:  #2c1515;
+  --callout-danger-border:  #ff8a80;
+
+  --series-bar:      #eaa0c8;
+  --tag-bg:          #23262a;
+  --tag-text:        #a7a197;
+  --tag-bg-hover:    #2d3035;
+
+  color-scheme: dark;
+}
