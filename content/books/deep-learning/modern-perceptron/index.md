@@ -12,17 +12,19 @@ we can incorporate it directly into the input summation as a bias term, where th
 
 This allows us to describe the perceptron as a clean, two-step structural pipeline:
 1. **An Affine Combination**: The structure first computes an affine combination of the inputs and weights to produce an intermediate value $z$.
-$$z = \sum_{i} w_i x_i + b$$
+   ```math
+   z = \sum_{i} w_i x_i + b
+   ```
 2. **An Activation Function ($\theta$)**: This intermediate value $z$ is then passed through an activation function to determine the final output $y$.
 
 In a basic, classic perceptron, this activation function is a very simple step-wise function: the output is 1 if the input is non-negative, and 0 otherwise.
 
-$$
+```math
 y = \begin{cases} 
-1 & \text{if } z \ge 0 \\\\ 
+1 & \text{if } z \ge 0 \\ 
 0 & \text{otherwise} 
 \end{cases}
-$$
+```
 
 However, by separating the affine input from the decision method, we are no longer limited to rigid boolean threshold outputs. Once we have the $\theta$ notation, we can substitute the step
 function with other continuous or differentiable activation functions, such as Sigmoid, Tanh, and ReLU.
@@ -83,20 +85,22 @@ The sigmoid function was critical to the first wave of deep learning. It was hea
 everywhere (making gradient descent impossible), the sigmoid provided a smooth, differentiable alternative that "squashed" outputs into a valid probability range between 0 and 1.
 
 **Mathematical Definition:**
-$$\sigma(z) = \frac{1}{1 + e^{-z}}$$
+```math
+\sigma(z) = \frac{1}{1 + e^{-z}}
+```
 
 **Derivative and Derivation:**
 A beautiful property of the sigmoid function is that its derivative can be expressed entirely in terms of its own output, which makes computing gradients extremely fast.
-$$
+```math
 \begin{aligned}
-\sigma'(z) &= \frac{d}{dz} (1 + e^{-z})^{-1} \\\\
-&= -(1 + e^{-z})^{-2} (-e^{-z}) \\\\
-&= \frac{e^{-z}}{(1 + e^{-z})^2} \\\\
-&= \left( \frac{1}{1 + e^{-z}} \right) \left( \frac{e^{-z}}{1 + e^{-z}} \right) \\\\
-&= \sigma(z) \left( \frac{(1 + e^{-z}) - 1}{1 + e^{-z}} \right) \\\\
+\sigma'(z) &= \frac{d}{dz} (1 + e^{-z})^{-1} \\
+&= -(1 + e^{-z})^{-2} (-e^{-z}) \\
+&= \frac{e^{-z}}{(1 + e^{-z})^2} \\
+&= \left( \frac{1}{1 + e^{-z}} \right) \left( \frac{e^{-z}}{1 + e^{-z}} \right) \\
+&= \sigma(z) \left( \frac{(1 + e^{-z}) - 1}{1 + e^{-z}} \right) \\
 &= \sigma(z) (1 - \sigma(z))
 \end{aligned}
-$$
+```
 
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300" style="width: 100%; height: auto; max-width: 500px; display: block; margin: 1.5rem auto; background-color: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0;">
   <defs>
@@ -138,18 +142,20 @@ Yann LeCun's 1998 paper strongly advocated for the Tanh function. By shifting th
 true optimal direction during optimization, leading to faster convergence.
 
 **Mathematical Definition:**
-$$\tanh(z) = \frac{e^z - e^{-z}}{e^z + e^{-z}}$$
+```math
+\tanh(z) = \frac{e^z - e^{-z}}{e^z + e^{-z}}
+```
 
 **Derivative and Derivation:**
 Like the sigmoid, the derivative of the Tanh function cleanly reduces to a formula based on its own output. Using the quotient rule:
-$$
+```math
 \begin{aligned}
-\frac{d}{dz} \tanh(z) &= \frac{d}{dz} \left( \frac{e^z - e^{-z}}{e^z + e^{-z}} \right) \\\\
-&= \frac{(e^z + e^{-z})(e^z + e^{-z}) - (e^z - e^{-z})(e^z - e^{-z})}{(e^z + e^{-z})^2} \\\\
-&= \frac{(e^z + e^{-z})^2}{(e^z + e^{-z})^2} - \frac{(e^z - e^{-z})^2}{(e^z + e^{-z})^2} \\\\
+\frac{d}{dz} \tanh(z) &= \frac{d}{dz} \left( \frac{e^z - e^{-z}}{e^z + e^{-z}} \right) \\
+&= \frac{(e^z + e^{-z})(e^z + e^{-z}) - (e^z - e^{-z})(e^z - e^{-z})}{(e^z + e^{-z})^2} \\
+&= \frac{(e^z + e^{-z})^2}{(e^z + e^{-z})^2} - \frac{(e^z - e^{-z})^2}{(e^z + e^{-z})^2} \\
 &= 1 - \tanh^2(z)
 \end{aligned}
-$$
+```
 
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300" style="width: 100%; height: auto; max-width: 500px; display: block; margin: 1.5rem auto; background-color: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0;">
   <defs>
@@ -195,17 +201,19 @@ ReLU became the gold standard after its use in the breakthrough 2012 **AlexNet**
 enabling modern Deep Learning.
 
 **Mathematical Definition:**
-$$\text{ReLU}(z) = \max(0, z)$$
+```math
+\text{ReLU}(z) = \max(0, z)
+```
 
 **Derivative:**
 The derivative of ReLU is incredibly simple, making it highly computationally efficient. Note that strictly speaking, the derivative is undefined exactly at $z=0$,
 but in software implementations (like PyTorch or TensorFlow), it is arbitrarily assigned a value of 0.
-$$
+```math
 \text{ReLU}'(z) = \begin{cases} 
-1 & \text{if } z > 0 \\\\ 
+1 & \text{if } z > 0 \\ 
 0 & \text{if } z < 0 
 \end{cases}
-$$
+```
 
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300" style="width: 100%; height: auto; max-width: 500px; display: block; margin: 1.5rem auto; background-color: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0;">
   <defs>
@@ -240,17 +248,19 @@ While ReLU is incredibly effective, it suffers from the "Dying ReLU" problem: if
 Because the gradient at 0 is also 0, it can never recover. Leaky ReLU solves this by allowing a small, non-zero gradient when the unit is inactive, keeping the neurons "alive" and updating.
 
 **Mathematical Definition:**
-$$\text{LeakyReLU}(z) = \begin{cases} z & \text{if } z > 0 \\\\ \alpha z & \text{if } z \le 0 \end{cases}$$
+```math
+\text{LeakyReLU}(z) = \begin{cases} z & \text{if } z > 0 \\ \alpha z & \text{if } z \le 0 \end{cases}
+```
 *(Where $\alpha$ is a small constant, typically 0.01).*
 
 **Derivative:**
 The derivative is trivial to compute, ensuring the computational efficiency of standard ReLU is maintained while preventing dead neurons.
-$$
+```math
 \text{LeakyReLU}'(z) = \begin{cases} 
-1 & \text{if } z > 0 \\\\ 
+1 & \text{if } z > 0 \\ 
 \alpha & \text{if } z < 0 
 \end{cases}
-$$
+```
 
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300" style="width: 100%; height: auto; max-width: 500px; display: block; margin: 1.5rem auto; background-color: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0;">
   <defs>
@@ -286,14 +296,16 @@ standard Gaussian distribution yielded better results. Unlike ReLU, GELU is a sm
 probabilistic version of dropout and activation combined.
 
 **Mathematical Definition:**
-$$\text{GELU}(z) = z \cdot \Phi(z)$$
+```math
+\text{GELU}(z) = z \cdot \Phi(z)
+```
 *(Where $\Phi(z)$ is the cumulative distribution function for Gaussian distribution. This is frequently approximated in code as $0.5 z (1 + \tanh[\sqrt{2/\pi}(z + 0.044715 z^3)])$).*
 
 **Derivative:**
 The derivative relies on the Gaussian probability density function $\phi(z)$. The non-zero derivative for small negative values gives it a similar anti-dying property to Leaky ReLU, but strictly bounded and mathematically smooth.
-$$
+```math
 \text{GELU}'(z) = \Phi(z) + z \phi(z)
-$$
+```
 
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300" style="width: 100%; height: auto; max-width: 500px; display: block; margin: 1.5rem auto; background-color: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0;">
   <defs>

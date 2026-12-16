@@ -36,8 +36,9 @@ $space-24: 96px;
 $header-height:   56px;
 $sidebar-width:   320px;
 $toc-width:       320px;
-$content-max:     760px;    // about 75 characters of 18px Literata
+$content-max:     900px;    // Microsoft Learn's text column
 $page-max:        1520px;
+$hub-max:         1180px;   // the home and index pages' content box
 
 // ─── Border radius ─────────────────────────────────────────────────────────────
 // A printed book has square corners; 4px keeps cards from looking like buttons.
@@ -64,18 +65,21 @@ $z-search: 500;
 // ─── Light ─────────────────────────────────────────────────────────────────────
 // Warm paper neutrals, an ink-blue accent for navigation, green for glossary terms and
 // plum for papers, so the colour of a link says where it goes.
+// Kept gentle for long reading: an off-white page instead of pure white, ink softened from
+// near-black (about 13:1 instead of 17:1), faint text never under 4.5:1, and code on a light
+// surface rather than dark slabs. Cards and popups sit on pure white to lift off the page.
 :root {
-  --bg:              #ffffff;
-  --bg-secondary:    #f6f4ef;
-  --bg-tertiary:     #ece8df;
+  --bg:              #f9f8f4;
+  --bg-secondary:    #f1efe9;
+  --bg-tertiary:     #e8e5dd;
   --bg-elevated:     #ffffff;
-  --bg-code:         #1d1f22;
-  --bg-inline-code:  #f3f1ec;
+  --bg-code:         #f3f1ec;
+  --bg-inline-code:  #eeebe4;
 
-  --text:            #1c1b19;
-  --text-secondary:  #5f5b54;
-  --text-tertiary:   #8a857b;
-  --text-code:       #ece9e2;
+  --text:            #2b2a26;
+  --text-secondary:  #57534b;
+  --text-tertiary:   #736e65;
+  --text-code:       #2b2a26;
   --text-inline-code:#7a2e55;
 
   --accent:          #1f4fa3;
@@ -85,9 +89,38 @@ $z-search: 500;
   --term:            #0d6b5b;
   --term-muted:      #e5f2ee;
   --paper:           #8a3563;
+  --amber:           #95580a;
 
-  --border:          #e5e1d8;
-  --border-light:    #efece5;
+  // A run of distinct colours for things in sequence (a book's parts, say).
+  --hue-0: var(--accent);
+  --hue-1: var(--term);
+  --hue-2: var(--paper);
+  --hue-3: var(--amber);
+
+  --border:          #e2ded5;
+  --border-light:    #eae7e0;
+
+  // The contents rail sits a shade off the page, as on Microsoft Learn; its current page is
+  // marked by a grey wash and weight rather than colour.
+  --bg-sidebar:      #f3f1ec;
+  --sidebar-hover:   #eae7e0;
+  --sidebar-active:  #e4e0d8;
+
+  // Syntax colours: muted, each at least 4.4:1 on the code surface.
+  --code-header-bg:  #ebe8e1;
+  --code-header-fg:  #6b665e;
+  --code-line:       #e2ded5;
+  --code-keyword:    #a0367e;
+  --code-string:     #3b7630;
+  --code-comment:    #736e65;
+  --code-name:       #2b2a26;
+  --code-function:   #2f63b8;
+  --code-type:       #0f7487;
+  --code-number:     #a35d00;
+  --code-attr:       #8a5a00;
+  --code-tag:        #b8402f;
+  --code-variable:   #8a3563;
+  --code-operator:   #57534b;
 
   --shadow-sm:       0 1px 2px rgba(28,27,25,.06);
   --shadow-md:       0 6px 20px rgba(28,27,25,.10);
@@ -101,7 +134,6 @@ $z-search: 500;
   --callout-danger:  #fbecec;
   --callout-danger-border:  #b3261e;
 
-  --series-bar:      #8a3563;
   --tag-bg:          #f3f1ec;
   --tag-text:        #5f5b54;
   --tag-bg-hover:    #ece8df;
@@ -111,46 +143,69 @@ $z-search: 500;
 
 // ─── Dark ──────────────────────────────────────────────────────────────────────
 [data-theme="dark"] {
-  --bg:              #131416;
-  --bg-secondary:    #1a1c1f;
-  --bg-tertiary:     #23262a;
-  --bg-elevated:     #1c1e21;
-  --bg-code:         #0e0f11;
-  --bg-inline-code:  #23262a;
+  // Modelled on Microsoft Learn's dark theme: a charcoal page rather than near-black (less
+  // glare and halo around the letters), neutral greys instead of warm ones, and secondary text
+  // kept bright enough to read for long stretches.
+  --bg:              #1f1f1f;
+  --bg-secondary:    #292929;
+  --bg-tertiary:     #333333;
+  --bg-elevated:     #292929;
+  --bg-code:         #191919;
+  --bg-inline-code:  #383838;
 
-  --text:            #ebe7df;
-  --text-secondary:  #a7a197;
-  --text-tertiary:   #7d786f;
-  --text-code:       #ebe7df;
-  --text-inline-code:#eaa0c8;
+  --text:            #f2f2f2;
+  --text-secondary:  #d2d2d2;
+  --text-tertiary:   #a8a8a8;
+  --text-code:       #e6e6e6;
+  --text-inline-code:#f2f2f2;
 
-  --accent:          #93b4ff;
-  --accent-hover:    #b4cbff;
-  --accent-muted:    #1c2436;
+  --accent:          #75b6e7;
+  --accent-hover:    #9ccbef;
+  --accent-muted:    #203241;
 
-  --term:            #62d2b9;
-  --term-muted:      #142723;
+  --term:            #5fcfb4;
+  --term-muted:      #1d3530;
   --paper:           #eaa0c8;
+  --amber:           #e0b15a;
 
-  --border:          #2d2e31;
-  --border-light:    #232427;
+  --border:          #404040;
+  --border-light:    #333333;
+
+  --bg-sidebar:      #292929;
+  --sidebar-hover:   #313131;
+  --sidebar-active:  #383838;
+
+  // Syntax colours from VS Code's Dark+ theme, as Microsoft Learn uses.
+  --code-header-bg:  #2a2a2a;
+  --code-header-fg:  #a8a8a8;
+  --code-line:       #333333;
+  --code-keyword:    #569cd6;
+  --code-string:     #ce9178;
+  --code-comment:    #6a9955;
+  --code-name:       #d4d4d4;
+  --code-function:   #dcdcaa;
+  --code-type:       #4ec9b0;
+  --code-number:     #b5cea8;
+  --code-attr:       #9cdcfe;
+  --code-tag:        #569cd6;
+  --code-variable:   #9cdcfe;
+  --code-operator:   #d4d4d4;
 
   --shadow-sm:       0 1px 2px rgba(0,0,0,.4);
-  --shadow-md:       0 6px 20px rgba(0,0,0,.5);
+  --shadow-md:       0 6px 20px rgba(0,0,0,.45);
 
-  --callout-note:    #18202e;
-  --callout-note-border:    #93b4ff;
-  --callout-tip:     #14231f;
-  --callout-tip-border:     #62d2b9;
-  --callout-warning: #2a2210;
+  --callout-note:    #1d2a36;
+  --callout-note-border:    #75b6e7;
+  --callout-tip:     #1b2f29;
+  --callout-tip-border:     #5fcfb4;
+  --callout-warning: #33291a;
   --callout-warning-border: #e0b15a;
-  --callout-danger:  #2c1515;
+  --callout-danger:  #3a2020;
   --callout-danger-border:  #ff8a80;
 
-  --series-bar:      #eaa0c8;
-  --tag-bg:          #23262a;
-  --tag-text:        #a7a197;
-  --tag-bg-hover:    #2d3035;
+  --tag-bg:          #333333;
+  --tag-text:        #d2d2d2;
+  --tag-bg-hover:    #404040;
 
   color-scheme: dark;
 }

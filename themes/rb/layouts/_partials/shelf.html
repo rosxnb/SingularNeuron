@@ -1,0 +1,30 @@
+{{- /*
+A shelf of cards (books or readings) that never grows past `rows` rows: when more cards come than
+fit, it slides sideways, with arrows, a mouse drag, a trackpad or a swipe. Whether it slides, and
+how many columns show, is set by main.js from the width; without JavaScript the cards simply wrap.
+
+@context {template.HTML} items    The <li class="shelf__item"> cards.
+@context {int}           n        How many there are.
+@context {int}           rows     1 or 2.
+@context {string}        kind     "books" or "readings"; sets the card width.
+@context {string}        label    Accessible name of the shelf.
+@context {string}        heading  Optional heading shown beside the arrows.
+@context {template.HTML} aside    Optional list of every card (shelf-index.html), shown to the left
+                                  of the cards: it starts level with their tops and grows down at
+                                  most to the shelf's bottom, then scrolls.
+*/ -}}
+<div class="shelf shelf--{{ .kind }}" role="region" aria-label="{{ .label }}">
+  <div class="shelf__bar">
+    {{ with .heading }}<h2 class="shelf__h">{{ . }}</h2>{{ end }}
+    <div class="shelf__arrows">
+      <button class="tlx__arrow" type="button" data-dir="-1" aria-label="Scroll back"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m10 3-5 5 5 5"/></svg></button>
+      <button class="tlx__arrow" type="button" data-dir="1" aria-label="Scroll on"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+    </div>
+  </div>
+  <div class="shelf__stage">
+    <ol class="shelf__track" data-slider data-shelf="{{ .rows }}" style="--n: {{ .n }}">
+      {{ .items }}
+    </ol>
+    {{- with .aside }}{{ . }}{{ end }}
+  </div>
+</div>

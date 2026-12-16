@@ -1,0 +1,53 @@
+{{- /*
+Cover art for a book: a small layered network drawn from the title, so it is the same on every
+build and different for every book. One path through the network is the "signal" (class sig),
+which the stylesheet can animate. Colours come from currentColor.
+
+@context {string} seed  Usually the title.
+@context {int}    w, h  The viewBox size.
+@returns {string} An <svg>.
+*/ -}}
+{{- $seed := .seed -}}
+{{- $W := .w -}}{{- $H := .h -}}
+{{- /* A number in [0, 1) from the seed and a key: FNV-1a of "seed:key". */ -}}
+{{- $L := add 3 (mod (hash.FNV32a (print $seed ":layers")) 3) -}}
+{{- $x0 := mul $W 0.2 -}}{{- $x1 := mul $W 0.9 -}}
+{{- $nodes := dict -}}{{- $counts := slice -}}{{- $path := slice -}}
+{{- range $l := seq 0 (sub $L 1) -}}
+  {{- $n := add 2 (mod (hash.FNV32a (printf "%s:n%d" $seed $l)) 4) -}}
+  {{- $counts = $counts | append $n -}}
+  {{- $path = $path | append (mod (hash.FNV32a (printf "%s:p%d" $seed $l)) $n) -}}
+  {{- range $k := seq 0 (sub $n 1) -}}
+    {{- $jx := sub (div (float (mod (hash.FNV32a (printf "%s:x%d.%d" $seed $l $k)) 1000)) 1000) 0.5 -}}
+    {{- $jy := sub (div (float (mod (hash.FNV32a (printf "%s:y%d.%d" $seed $l $k)) 1000)) 1000) 0.5 -}}
+    {{- $x := add (add $x0 (div (mul $l (sub $x1 $x0)) (sub $L 1))) (mul $jx 14) -}}
+    {{- $y := add (add (mul $H 0.12) (div (mul (add $k 0.5) (mul $H 0.76)) $n)) (mul $jy 14) -}}
+    {{- $nodes = merge $nodes (dict (printf "%d.%d" $l $k) (slice $x $y)) -}}
+  {{- end -}}
+{{- end -}}
+{{- $edges := "" -}}{{- $sig := "" -}}
+{{- range $l := seq 0 (sub $L 2) -}}
+  {{- range $i := seq 0 (sub (index $counts $l) 1) -}}
+    {{- range $j := seq 0 (sub (index $counts (add $l 1)) 1) -}}
+      {{- $a := index $nodes (printf "%d.%d" $l $i) -}}{{- $b := index $nodes (printf "%d.%d" (add $l 1) $j) -}}
+      {{- $line := printf `<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>` (index $a 0) (index $a 1) (index $b 0) (index $b 1) -}}
+      {{- if and (eq (index $path $l) $i) (eq (index $path (add $l 1)) $j) -}}
+        {{- $sig = print $sig $line -}}
+      {{- else if lt (mod (hash.FNV32a (printf "%s:e%d.%d.%d" $seed $l $i $j)) 100) 55 -}}
+        {{- $edges = print $edges $line -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $dots := "" -}}
+{{- range $l := seq 0 (sub $L 1) -}}
+  {{- range $k := seq 0 (sub (index $counts $l) 1) -}}
+    {{- $p := index $nodes (printf "%d.%d" $l $k) -}}
+    {{- if eq (index $path $l) $k -}}
+      {{- $sig = print $sig (printf `<circle cx="%.1f" cy="%.1f" r="4.5" style="--k:%d"/>` (index $p 0) (index $p 1) $l) -}}
+    {{- else -}}
+      {{- $dots = print $dots (printf `<circle cx="%.1f" cy="%.1f" r="3"/>` (index $p 0) (index $p 1)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return printf `<svg class="net" viewBox="0 0 %d %d" aria-hidden="true" focusable="false"><g class="net__edges">%s</g><g class="net__nodes">%s</g><g class="net__sig">%s</g></svg>` $W $H $edges $dots $sig -}}

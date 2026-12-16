@@ -1,0 +1,23 @@
+{{- /*
+Books as covers, one <li> each, for a shelf (shelf.html): the cover carries the title and art drawn
+from it (cover-art.html) in a colour of its own, and opens a little on hover.
+
+@context {slice} Book sections, in order.
+*/ -}}
+{{- range $i, $b := . }}
+{{- $groups := partial "book-groups.html" $b }}
+{{- $chapters := $b.RegularPages }}
+{{- $parts := 0 }}{{ range $groups }}{{ if .name }}{{ $parts = add $parts 1 }}{{ end }}{{ end }}
+{{- $mins := 0 }}{{ range $chapters }}{{ $mins = add $mins .ReadingTime }}{{ end }}
+<li class="shelf__item" data-key="{{ $b.RelPermalink }}" style="--hue: var(--hue-{{ mod $i 4 }})">
+  <a class="bk" href="{{ $b.RelPermalink }}">
+    <span class="bk__cover">
+      {{ partialCached "cover-art.html" (dict "seed" $b.Title "w" 240 "h" 170) $b.Title | safeHTML }}
+      <span class="bk__title">{{ $b.Title }}</span>
+      <span class="bk__mark">{{ site.Title }}</span>
+    </span>
+    <span class="bk__meta">{{ len $chapters }} chapter{{ if ne (len $chapters) 1 }}s{{ end }}{{ with $parts }} · {{ . }} part{{ if ne . 1 }}s{{ end }}{{ end }} · {{ $mins }} min</span>
+    {{ with $b.Description }}<span class="bk__desc">{{ . }}</span>{{ end }}
+  </a>
+</li>
+{{- end }}

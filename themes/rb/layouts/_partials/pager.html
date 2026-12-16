@@ -1,31 +1,31 @@
 {{- /*
-Previous / next links within an ordered list of pages.
+Previous / next cards at the end of a chapter or paper, within an ordered list of pages.
 
 @context {slice}  list     Pages in reading order.
 @context {page}   current  The page being rendered.
 @context {string} label    Word for one item, e.g. "Chapter" or "Paper".
-@context {page}   up       Where "next" points after the last item (the book or series).
+@context {page}   up       Where the last item points instead of "next" (the book or reading).
 */ -}}
 {{- $list := .list -}}
 {{- $idx := -1 -}}
 {{- range $i, $p := $list }}{{ if eq $p.RelPermalink $.current.RelPermalink }}{{ $idx = $i }}{{ end }}{{ end -}}
 {{- if ge $idx 0 -}}
-<nav class="article-nav" aria-label="{{ .label }}s">
+<nav class="pager pager--{{ lower .label }}" aria-label="{{ .label }}s">
   {{- if gt $idx 0 }}{{ with index $list (sub $idx 1) }}
-  <a class="article-nav__prev" href="{{ .RelPermalink }}" rel="prev">
-    <span class="article-nav__dir">Previous · {{ $.label }} {{ $idx }}</span>
-    <span class="article-nav__title">{{ .LinkTitle }}</span>
+  <a class="pager__link pager__link--prev" href="{{ .RelPermalink }}" rel="prev">
+    <span class="pager__dir"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M13 8H3m4-4L3 8l4 4"/></svg>Previous · {{ $.label }} {{ $idx }}</span>
+    <span class="pager__title">{{ .LinkTitle }}</span>
   </a>
-  {{- end }}{{ else }}<span></span>{{ end }}
+  {{- end }}{{ else }}<span class="pager__gap"></span>{{ end }}
   {{- if lt (add $idx 1) (len $list) }}{{ with index $list (add $idx 1) }}
-  <a class="article-nav__next" href="{{ .RelPermalink }}" rel="next">
-    <span class="article-nav__dir">Next · {{ $.label }} {{ add $idx 2 }}</span>
-    <span class="article-nav__title">{{ .LinkTitle }}</span>
+  <a class="pager__link pager__link--next" href="{{ .RelPermalink }}" rel="next">
+    <span class="pager__dir">Next · {{ $.label }} {{ add $idx 2 }}<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+    <span class="pager__title">{{ .LinkTitle }}</span>
   </a>
   {{- end }}{{ else }}{{ with .up }}
-  <a class="article-nav__next" href="{{ .RelPermalink }}">
-    <span class="article-nav__dir">Last one so far</span>
-    <span class="article-nav__title">Back to {{ .Title }}</span>
+  <a class="pager__link pager__link--next pager__link--up" href="{{ .RelPermalink }}">
+    <span class="pager__dir">The last {{ lower $.label }} so far<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></svg></span>
+    <span class="pager__title">Back to {{ .Title }}</span>
   </a>
   {{- end }}{{ end }}
 </nav>

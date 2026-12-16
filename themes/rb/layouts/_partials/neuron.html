@@ -1,0 +1,53 @@
+{{- /*
+The home page's neuron: inputs arrive along the dendrites, the cell body flashes, a spike runs
+down the myelinated axon and the terminals light up; then a pause, and again. SMIL keeps it
+free of JavaScript; under reduced motion the moving parts are hidden and the clock paused.
+*/ -}}
+<svg class="neuron" viewBox="0 0 560 320" aria-hidden="true" focusable="false">
+  <defs>
+    <path id="nr-axon" d="M200,160 C250,160 280,128 330,136 S410,186 470,160"/>
+    <path id="nr-in1" d="M62,104 C94,110 118,128 146,146"/>
+    <path id="nr-in2" d="M58,218 C92,210 114,190 144,172"/>
+    <path id="nr-in3" d="M128,52 C142,80 150,104 158,132"/>
+  </defs>
+  <g class="neuron__dendrites">
+    <path d="M146,146 C118,128 94,110 62,104"/><path d="M100,114 C92,94 84,80 70,66"/><path d="M78,106 C66,94 56,88 40,86"/>
+    <path d="M144,172 C114,190 92,210 58,218"/><path d="M96,204 C88,224 80,240 66,254"/><path d="M74,214 C60,224 48,228 34,228"/>
+    <path d="M158,132 C150,104 142,80 128,52"/><path d="M144,92 C128,78 112,72 94,70"/><path d="M134,64 C138,48 146,36 158,26"/>
+    <path d="M162,189 C156,218 148,244 136,272"/><path d="M152,232 C166,250 172,262 176,282"/>
+  </g>
+  <use class="neuron__axon" href="#nr-axon"/>
+  <use class="neuron__myelin" href="#nr-axon"/>
+  <g class="neuron__terminals">
+    <path d="M470,160 C488,148 500,136 516,128"/><path d="M470,160 C490,160 502,164 520,170"/><path d="M470,160 C484,174 492,188 500,204"/>
+    <circle cx="516" cy="128" r="5"/><circle cx="520" cy="170" r="5"/><circle cx="500" cy="204" r="5"/>
+  </g>
+  <circle class="neuron__halo" cx="170" cy="160" r="30">
+    <animate attributeName="r" values="30;30;48;48" keyTimes="0;0.27;0.4;1" dur="4.5s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;0;0.55;0;0" keyTimes="0;0.27;0.29;0.4;1" dur="4.5s" repeatCount="indefinite"/>
+  </circle>
+  <circle class="neuron__soma" cx="170" cy="160" r="30"/>
+  <circle class="neuron__nucleus" cx="173" cy="157" r="10"/>
+  <g class="neuron__pulses">
+    <circle r="3.5">
+      <animateMotion dur="4.5s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.02;0.26;1"><mpath href="#nr-in1"/></animateMotion>
+      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.03;0.25;0.27;1" dur="4.5s" repeatCount="indefinite"/>
+    </circle>
+    <circle r="3.5">
+      <animateMotion dur="4.5s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.06;0.27;1"><mpath href="#nr-in2"/></animateMotion>
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.06;0.07;0.26;0.28;1" dur="4.5s" repeatCount="indefinite"/>
+    </circle>
+    <circle r="3.5">
+      <animateMotion dur="4.5s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.1;0.27;1"><mpath href="#nr-in3"/></animateMotion>
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.1;0.11;0.26;0.28;1" dur="4.5s" repeatCount="indefinite"/>
+    </circle>
+    <circle class="neuron__spike" r="6">
+      <animateMotion dur="4.5s" repeatCount="indefinite" calcMode="spline" keyPoints="0;0;1;1" keyTimes="0;0.3;0.62;1" keySplines="0 0 1 1;0.45 0 0.55 1;0 0 1 1"><mpath href="#nr-axon"/></animateMotion>
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.29;0.31;0.61;0.64;1" dur="4.5s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <g class="neuron__glow">
+    <circle cx="516" cy="128" r="10"/><circle cx="520" cy="170" r="10"/><circle cx="500" cy="204" r="10"/>
+    <animate attributeName="opacity" values="0;0;0.8;0;0" keyTimes="0;0.61;0.65;0.8;1" dur="4.5s" repeatCount="indefinite"/>
+  </g>
+</svg>

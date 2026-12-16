@@ -1,4 +1,4 @@
-// ─── Books · Series · Glossary: Textbook direction ────────────────────────────
+// ─── Books · Readings · Glossary: Textbook direction ────────────────────────────
 // Documentation-site structure (breadcrumbs, a contents rail, an on-page rail, card hubs)
 // set like a printed textbook: Literata for reading, Source Sans 3 around it, square corners,
 // warm paper neutrals. Link colour says where a link goes: blue for pages, green for glossary
@@ -90,8 +90,8 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--bg);
-  padding: $space-8 0 $space-4;
+  background: var(--bg-sidebar);
+  padding: $space-8 0 $space-5;
 }
 .nav__top { display: flex; align-items: flex-start; gap: $space-2; }
 .nav__title {
@@ -105,7 +105,6 @@
   color: var(--text);
   padding: 0 $space-2;
   &:hover { color: var(--accent); text-decoration: none; }
-  &.is-current { color: var(--accent); }
 }
 // Collapse control in the rail's header, and the bar left behind when collapsed.
 .nav__collapse, .nav__rail { display: none; }
@@ -134,12 +133,11 @@
   padding: $space-8 0 0;
   font: inherit;
   color: var(--text-tertiary);
-  background: var(--bg);
+  background: var(--bg-sidebar);
   border: 0;
-  border-right: 1px solid var(--border);
   cursor: pointer;
   svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  &:hover { color: var(--text); background: var(--bg-secondary); }
+  &:hover { color: var(--text); background: var(--sidebar-hover); }
   &:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 }
 .nav__rail-label {
@@ -152,37 +150,46 @@
 
 // Collapsing only exists where the rail is part of the page; narrower windows already
 // tuck it away behind the header's menu button.
+//
+// The rail's grid column keeps its width whether the contents are open or collapsed, so the
+// reading column never moves: only the contents panel slides, and the bar takes its place.
 @media (min-width: #{$bp-sidebar + 1px}) {
   .js .nav__collapse { display: inline-flex; }
 
+  .sidebar { overflow: visible; border-right: 0; }
+  .nav {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: var(--bg-sidebar);
+    transition: transform 0.22s cubic-bezier(.2, .7, .2, 1);
+  }
+
   [data-nav="collapsed"] {
-    .layout { --rail-left: 44px; }
-    .sidebar { overflow: visible; z-index: 60; border-right: 0; }
+    .sidebar { z-index: 60; width: 44px; }
     .nav__rail { display: flex; }
     .nav__collapse svg { transform: rotate(180deg); }
 
-    // The contents wait off to the side of the bar. Hovering the bar (or keeping focus inside
-    // them) slides them out over the page after a short pause; leaving slides them back.
+    // The contents wait off the left edge. Hovering the bar (or keeping focus inside them)
+    // slides them out beside the bar after a short pause; leaving slides them back.
     .nav {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 100%;
-      width: var(--sidebar-peek, #{$sidebar-width});
-      padding-left: $space-6;
-      background: var(--bg);
-      border-right: 1px solid var(--border);
+      width: $sidebar-width;
       box-shadow: 12px 0 32px rgba(28, 27, 25, .12);
-      transform: translateX(calc(-100% - 44px));
+      transform: translateX(-100%);
       visibility: hidden;
       transition: transform 0.2s ease 0.2s, visibility 0s linear 0.4s;
     }
-    .sidebar:hover .nav,
+    .sidebar:not(.no-peek):hover .nav,
     .nav:focus-within {
-      transform: none;
+      transform: translateX(44px);
       visibility: visible;
       transition: transform 0.2s ease 0.12s, visibility 0s linear 0.12s;
     }
+    // Right after a click on «, the pointer is still where the panel was: close at once and
+    // ignore hovering until the pointer has left the rail (assets/js/main.js).
+    .sidebar.no-peek .nav { transition: transform 0.22s cubic-bezier(.2, .7, .2, 1), visibility 0s linear 0.22s; }
   }
   [data-theme="dark"][data-nav="collapsed"] .nav { box-shadow: 12px 0 32px rgba(0, 0, 0, .5); }
 }
@@ -191,7 +198,7 @@
 
 .navsearch {
   position: relative;
-  margin-top: $space-4;
+  margin-top: $space-5;
   svg {
     position: absolute;
     left: 10px;
@@ -251,13 +258,13 @@
 
 // Chapter tree
 .tree__part {
-  margin: 0 0 $space-1;
+  margin: 0 0 $space-3;
   > summary {
     list-style: none;
     display: flex;
     align-items: baseline;
     gap: $space-2;
-    padding: 6px $space-2;
+    padding: 7px 10px;
     font-size: 15px;
     font-weight: 600;
     color: var(--text);
@@ -274,32 +281,31 @@
       transform: translateY(-2px) rotate(-45deg);
       transition: transform 0.15s;
     }
-    &:hover { background: var(--bg-secondary); }
+    &:hover { background: var(--sidebar-hover); }
   }
   &[open] > summary::before { transform: translateY(-3px) rotate(45deg); }
-  .tree__rows { padding-left: $space-3; }
+  .tree__rows { padding-left: $space-3; margin-top: 2px; }
 }
 .tree__partno { font-size: $font-size-xs; font-weight: 600; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; }
 .tree__rows {
   list-style: none;
   padding: 0;
   margin: 0 0 $space-2;
-  li { margin: 0; }
+  li { margin: 0 0 2px; }
   a {
     display: flex;
-    gap: $space-2;
+    gap: 10px;
     align-items: baseline;
-    padding: 5px $space-2;
+    padding: 7px 10px;
     font-size: 15px;
-    line-height: 1.35;
+    line-height: 1.45;
     color: var(--text-secondary);
-    border-radius: $radius-sm;
-    &:hover { color: var(--text); background: var(--bg-secondary); text-decoration: none; }
+    border-radius: $radius-md;
+    &:hover { color: var(--text); background: var(--sidebar-hover); text-decoration: none; }
     &[aria-current="page"] {
       color: var(--text);
       font-weight: 600;
-      background: var(--accent-muted);
-      box-shadow: inset 2px 0 0 var(--accent);
+      background: var(--sidebar-active);
     }
   }
 }
@@ -362,6 +368,9 @@
   > *:last-child { margin-bottom: 0; }
 }
 // Inline code wraps inside the card instead of running past its edge.
+.peekcard__ctx { margin-top: $space-3; padding: 10px 12px; background: var(--term-muted); border-radius: 8px; }
+.peekcard__ctx-h { margin-bottom: 4px; font-size: 11px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--term); }
+.peekcard__ctx .prose { font-size: 15px; line-height: 1.55; > :first-child { margin-top: 0; } > :last-child { margin-bottom: 0; } }
 .peekcard code { white-space: normal; overflow-wrap: anywhere; }
 .peekcard .katex-display { margin: $space-2 0; }
 .peekcard__more {
@@ -426,8 +435,8 @@
 }
 .chip--missing { color: var(--text-tertiary) !important; border-style: dashed !important; }
 
-// ─── Hubs: home, /books/, a book's landing page, /series/, /glossary/ ────────
-.hub { max-width: min(1180px, 94vw) !important; }
+// ─── Hubs: home, /books/, a book's landing page, /readings/, /glossary/ ────────
+.hub { max-width: min(#{$hub-max}, 94vw) !important; }
 .hub__hero {
   padding: $space-8 0 $space-8;
   margin-bottom: $space-8;
@@ -480,7 +489,6 @@
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: $space-5;
 }
-.cards--books { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 .card {
   display: flex;
   flex-direction: column;
@@ -495,36 +503,285 @@
   transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
   &:hover { text-decoration: none; border-color: var(--text-tertiary); border-top-color: var(--accent); box-shadow: var(--shadow-md); }
 }
-.card--book { border-top-color: var(--accent); min-height: 210px; }
-.card--series { border-top-color: var(--paper); }
+.card--reading { border-top-color: var(--paper); }
+.card__foot cite { font-family: $font-serif; font-size: $font-size-sm; }
 .card__eyebrow { font-size: $font-size-xs; font-weight: 650; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-tertiary); }
 .card__title { font-family: $font-serif; font-size: 21px; font-weight: 600; line-height: 1.25; margin: $space-2 0 0; }
 .card__desc { color: var(--text-secondary); font-size: 15px; line-height: 1.5; margin: $space-2 0 0; }
-.card--book .card__desc { flex: 1; }
 .card__foot { margin-top: $space-4; padding-top: $space-3; border-top: 1px solid var(--border-light); font-size: $font-size-xs; color: var(--text-tertiary); }
-.card__links {
-  list-style: none;
-  padding: 0;
-  margin: $space-4 0 0;
-  border-top: 1px solid var(--border-light);
-  li { margin: 0; border-bottom: 1px solid var(--border-light); }
-  li:last-child { border-bottom: 0; }
-  a {
-    display: grid;
-    grid-template-columns: 1.6em 1fr auto;
-    gap: $space-2;
-    align-items: baseline;
-    padding: $space-2 0;
-    color: var(--text);
-    font-size: 15px;
-    &:hover { color: var(--accent); text-decoration: none; }
+
+// ─── A book's contents as spines ────────────────────────────────────────────
+// Parts (or chapters) stand side by side like book spines; one is open. The open one takes
+// whatever width the closed ones leave, and its page has that width from the start, so the
+// text does not reflow while it slides open. Spines thin out as their number grows.
+.spines-wrap { container: spines / inline-size; margin-bottom: $space-12; }
+.spines {
+  --gap: 10px;
+  --closed: clamp(44px, (100cqw - 460px) / var(--div) - var(--gap), 72px);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  display: flex;
+  gap: var(--gap);
+  min-height: 320px;
+}
+.spine {
+  display: flex;
+  flex: 0 0 var(--closed);
+  min-width: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--hue) 11%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--hue) 30%, var(--border));
+  border-radius: 6px 12px 12px 6px;
+  transition: flex-grow .5s var(--ease), background-color .3s;
+  &.is-open { flex-grow: 1; background: var(--bg-elevated); }
+}
+.spine__edge {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-3;
+  width: calc(var(--closed) - 2px);
+  padding: $space-5 0;
+  font: inherit;
+  color: var(--bg);
+  background: var(--hue);
+  border: 0;
+  cursor: pointer;
+  .is-open > & { cursor: default; }
+  &:focus-visible { outline: 3px solid var(--text); outline-offset: -5px; }
+}
+.spine__num { font-family: $font-serif; font-size: 22px; font-weight: 600; line-height: 1; }
+.spine__name {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: $font-serif;
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: 260px;
+}
+.spine__page {
+  flex: none;
+  width: calc(100cqw - var(--others) * (var(--closed) + var(--gap)) - var(--closed));
+  padding: $space-6 $space-8 $space-8;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(-12px);
+  transition: opacity .2s, transform .3s, visibility 0s linear .3s;
+  .is-open > & {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition: opacity .3s ease .18s, transform .35s var(--ease) .18s, visibility 0s;
   }
 }
-.card__num { color: var(--text-tertiary); font-size: $font-size-xs; font-variant-numeric: tabular-nums; }
-.card__time { color: var(--text-tertiary); font-size: $font-size-xs; white-space: nowrap; }
+.spine__label { font-size: $font-size-xs; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--hue); }
+.spine__title {
+  margin: $space-1 0 $space-2;
+  font-family: $font-serif;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.25;
+  a { color: inherit; &:hover { color: var(--hue); text-decoration: none; } }
+}
+.spine__desc { margin: 0 0 $space-4; max-width: 62ch; color: var(--text-secondary); font-size: 16px; line-height: 1.55; }
+.spine__list {
+  list-style: none;
+  margin: 0 0 $space-4;
+  padding: 0;
+  max-width: 640px;
+  li { margin: 0; }
+  a {
+    display: flex;
+    align-items: baseline;
+    gap: $space-3;
+    padding: 9px 0;
+    color: var(--text);
+    border-top: 1px solid var(--border-light);
+    transition: color .15s, padding-left .2s var(--ease);
+    &:hover { color: var(--hue); padding-left: 6px; text-decoration: none; }
+  }
+  li:last-child a { border-bottom: 1px solid var(--border-light); }
+}
+.spine__n { min-width: 1.4em; color: var(--hue); font-weight: 650; font-variant-numeric: tabular-nums; }
+.spine__t { flex: 1; font-family: $font-serif; font-size: 18px; }
+.spine__time { color: var(--text-tertiary); font-size: $font-size-xs; white-space: nowrap; }
+.spine__list--sections .spine__t { font-size: 16.5px; }
+.spine__more { padding: 9px 0; color: var(--text-tertiary); font-size: $font-size-sm; }
+.spine__go {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  font-weight: 650;
+  color: var(--hue);
+  svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+  &:hover { color: var(--hue); text-decoration: none; svg { transform: translateX(4px); } }
+}
+
+// Too narrow for a shelf: an accordion, one open at a time.
+@container spines (max-width: 640px) {
+  .spines { flex-direction: column; min-height: 0; }
+  .spine { flex-direction: column; border-radius: $radius-lg; }
+  .spine__edge { flex-direction: row; width: auto; padding: $space-3 $space-4; }
+  .spine__name { writing-mode: horizontal-tb; transform: none; max-height: none; white-space: normal; text-align: left; }
+  .spine__page { display: none; width: auto; padding: $space-5; transform: none; }
+  .spine.is-open .spine__page { display: block; }
+}
+// Without JavaScript nothing can open a spine, so all of them stand open, stacked.
+html:not(.js) {
+  .spines { flex-direction: column; min-height: 0; }
+  .spine { flex-direction: column; background: var(--bg-elevated); border-radius: $radius-lg; }
+  .spine__edge { flex-direction: row; width: auto; padding: $space-3 $space-4; cursor: default; }
+  .spine__name { writing-mode: horizontal-tb; transform: none; max-height: none; white-space: normal; }
+  .spine__page { width: auto; visibility: visible; opacity: 1; transform: none; }
+}
+
+// ─── The view switch above a book's contents ────────────────────────────────
+.contents-head { display: flex; align-items: center; justify-content: space-between; gap: $space-4; flex-wrap: wrap; margin: 0 0 $space-5; .hub__h { margin: 0; } }
+.contents-head ~ .hub__h { margin-top: $space-12; }
+.viewswitch {
+  display: none;
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: 9px;
+  .js & { display: inline-flex; }
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px 5px 10px;
+    font: inherit;
+    font-size: $font-size-sm;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: color .15s, background-color .15s, box-shadow .15s;
+    &:hover { color: var(--text); }
+    &[aria-pressed="true"] { color: var(--text); background: var(--bg-elevated); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+    &:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  }
+  svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+  circle { fill: currentColor; stroke: none; }
+}
+.book-view--route { display: none; }
+[data-book-view="route"] {
+  .book-view--spines { display: none; }
+  .book-view--route { display: block; }
+}
+.book-view { animation: view-in .25s ease; }
+@keyframes view-in { from { opacity: 0; transform: translateY(4px); } }
+
+// ─── A book's contents as a route map ───────────────────────────────────────
+// Each part is a coloured line and each chapter a stop on it. When it comes into view (or is
+// switched to) the line draws down and the stops fade in after it; nothing moves after that.
+.route, .route__stops { list-style: none; margin: 0; padding: 0; }
+.route { max-width: 760px; margin-bottom: $space-12; }
+.route__line {
+  position: relative;
+  margin: 0;
+  padding: 0 0 $space-2 52px;
+  &::before { content: ""; position: absolute; left: 17px; top: 12px; bottom: 30px; width: 4px; border-radius: 2px; background: var(--hue); transform-origin: top; }
+  & + & { margin-top: $space-6; }
+  // The change between two parts' lines.
+  & + &::after { content: ""; position: absolute; left: 17px; top: -26px; height: 34px; width: 4px; background: repeating-linear-gradient(var(--border) 0 4px, transparent 4px 8px); }
+}
+.route__head { margin: 0 0 $space-3 -6px; }
+.route__label {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  padding: 4px 14px 4px 4px;
+  font-size: 15px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--hue) 12%, var(--bg));
+  border-radius: 999px;
+  span { padding: 2px 9px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--bg); background: var(--hue); border-radius: 999px; }
+}
+.route__part-desc { margin: $space-2 0 0 6px; color: var(--text-secondary); font-size: 15.5px; }
+.route__stop { margin: 0; }
+.route__stop a {
+  position: relative;
+  display: block;
+  margin-left: -14px;
+  padding: 10px 14px 18px;
+  color: var(--text);
+  border-radius: $radius-lg;
+  transition: background-color .2s;
+  &:hover { text-decoration: none; background: var(--bg-secondary); }
+  &:hover .route__dot { background: var(--hue); transform: scale(1.15); }
+  &:hover .route__title { color: var(--hue); }
+  &:focus-visible { outline: 2px solid var(--hue); outline-offset: 2px; }
+}
+.route__dot { position: absolute; left: -28px; top: 12px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); border: 4px solid var(--hue); transition: transform .2s, background-color .2s; }
+.route__meta { display: block; font-size: 12px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--text-tertiary); }
+.route__title { display: block; margin: 2px 0 3px; font-family: $font-serif; font-size: 21px; font-weight: 600; line-height: 1.3; transition: color .15s; }
+.route__desc { display: block; color: var(--text-secondary); font-size: 15.5px; line-height: 1.5; }
+.route__stop.is-draft .route__dot { border-style: dashed; border-width: 2px; }
+.route__stop.is-draft .route__title { color: var(--text-secondary); }
+
+.js .route[data-reveal]:not(.is-in) { opacity: 0; }
+.route.is-in {
+  .route__line::before { animation: route-draw .6s cubic-bezier(.4, 0, .2, 1) var(--d) backwards; }
+  .route__head { animation: route-fade .4s ease var(--d) backwards; }
+  .route__dot { animation: route-pop .3s ease calc(var(--d) + 150ms + var(--i) * 90ms) backwards; }
+  .route__meta, .route__title, .route__desc { animation: route-fade .4s ease calc(var(--d) + 200ms + var(--i) * 90ms) backwards; }
+}
+@keyframes route-draw { from { transform: scaleY(0); } }
+@keyframes route-pop { from { transform: scale(0); } }
+@keyframes route-fade { from { opacity: 0; transform: translateX(-6px); } }
+
+// ─── Previous / next at the end of a chapter or paper ───────────────────────
+.pager {
+  --pager-hue: var(--accent);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $space-4;
+  max-width: $content-max;
+  margin: $space-16 0 $space-12;
+  padding-top: $space-8;
+  border-top: 1px solid var(--border);
+  @media (max-width: $bp-sm) { grid-template-columns: 1fr; .pager__gap { display: none; } }
+}
+.pager--paper { --pager-hue: var(--paper); }
+.pager__link {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: $space-4 $space-5 18px;
+  color: var(--text);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: $radius-xl;
+  transition: border-color .15s, box-shadow .15s;
+  &:hover { text-decoration: none; border-color: var(--pager-hue); box-shadow: var(--shadow-sm); }
+  &:hover .pager__title { color: var(--pager-hue); }
+  &:focus-visible { outline: 2px solid var(--pager-hue); outline-offset: 2px; }
+}
+.pager__link--next { grid-column: 2; align-items: flex-end; text-align: right; @media (max-width: $bp-sm) { grid-column: 1; } }
+.pager__dir {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: $font-size-xs;
+  font-weight: 650;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+}
+.pager__link--prev:hover svg { transform: translateX(-3px); }
+.pager__link--next:hover svg { transform: translateX(3px); }
+.pager__link--up:hover svg { transform: translateY(-3px); }
+.pager__title { font-family: $font-serif; font-size: 19px; font-weight: 600; line-height: 1.3; transition: color .15s; }
 
 // Home
-.home__hero { padding-top: $space-12; }
 .home__search {
   display: flex;
   align-items: center;
@@ -543,75 +800,122 @@
   kbd { margin-left: auto; font-family: $font-mono; font-size: $font-size-xs; border: 1px solid var(--border); border-radius: $radius-sm; padding: 0 6px; }
   &:hover { border-color: var(--text-tertiary); }
 }
-.doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: $space-5; margin-bottom: $space-12; }
-.door {
-  display: flex;
-  flex-direction: column;
-  gap: $space-2;
-  padding: $space-5;
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
-  border-radius: $radius-md;
-  color: var(--text);
-  &:hover { text-decoration: none; box-shadow: var(--shadow-md); }
-}
-.door--series { border-left-color: var(--paper); }
-.door--glossary { border-left-color: var(--term); }
-.door__kind { font-family: $font-serif; font-size: 22px; font-weight: 600; }
-.door__desc { color: var(--text-secondary); flex: 1; font-size: 15px; }
-.door__count { color: var(--text-tertiary); font-size: $font-size-sm; }
 
-.recent {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  border-top: 1px solid var(--border);
-  li { margin: 0; border-bottom: 1px solid var(--border-light); }
-  a {
-    display: grid;
-    grid-template-columns: 6.5em minmax(0, 1fr) minmax(0, 14em) 7em;
-    gap: $space-4;
-    align-items: baseline;
-    padding: $space-3 $space-2;
-    color: var(--text);
-    &:hover { background: var(--bg-secondary); text-decoration: none; }
-    @media (max-width: $bp-md) { grid-template-columns: 6em 1fr; .recent__where, time { display: none; } }
-  }
-  time { color: var(--text-tertiary); font-size: $font-size-sm; text-align: right; }
-}
-.recent__title { font-family: $font-serif; font-size: 17px; }
-.recent__where { color: var(--text-tertiary); font-size: $font-size-sm; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kind { font-size: $font-size-xs; font-weight: 650; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
-.kind--series { color: var(--paper); }
+.kind--readings { color: var(--paper); }
 .kind--glossary { color: var(--term); }
 
-// ─── Series ──────────────────────────────────────────────────────────────────
-.timeline {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 $space-10;
+// ─── Readings ────────────────────────────────────────────────────────────────
+// A reading's papers on a year axis, slid sideways. Each item is as wide as a card plus the
+// years since the previous paper, so long gaps read as long.
+.tlx { position: relative; margin: $space-2 0 $space-10; }
+.tlx__nav { display: none; justify-content: flex-end; gap: $space-2; margin-bottom: $space-2; }
+.js .tlx__nav { display: flex; }
+.tlx.is-static .tlx__nav { visibility: hidden; }
+.tlx__arrow {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(150px, 1fr);
-  gap: $space-4;
-  overflow-x: auto;
-  border-top: 2px solid var(--border);
-}
-.timeline__item { margin: 0; position: relative; padding-top: $space-4; }
-.timeline__item::before {
-  content: "";
-  position: absolute;
-  top: -7px;
-  left: 0;
-  width: 12px;
-  height: 12px;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
   border-radius: 50%;
-  background: var(--paper);
+  cursor: pointer;
+  transition: background-color .15s, opacity .15s;
+  svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  &:hover { background: var(--bg-secondary); }
+  &:disabled { opacity: .35; cursor: default; }
+  &:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
-.timeline__item a { display: flex; flex-direction: column; gap: 2px; color: var(--text); &:hover { text-decoration: none; .timeline__who { color: var(--paper); } } }
-.timeline__year { font-variant-numeric: tabular-nums; font-weight: 700; }
-.timeline__who { font-family: $font-serif; font-weight: 600; }
-.timeline__role { color: var(--text-secondary); font-size: $font-size-sm; }
+.tlx__track {
+  --fade-l: 28px;
+  --fade-r: 48px;
+  display: flex;
+  height: 560px;
+  margin: 0;
+  padding: 0 4px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 4px;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+  &::-webkit-scrollbar { display: none; }
+  &.at-start { --fade-l: 0px; }
+  &.at-end { --fade-r: 0px; }
+  &.is-dragging { scroll-behavior: auto; scroll-snap-type: none; cursor: grabbing; user-select: none; }
+}
+.tlx--single .tlx__track { height: 340px; }
+.tlx__item {
+  position: relative;
+  flex: none;
+  width: calc(290px + var(--gap) * 7px);
+  margin: 0;
+  scroll-snap-align: start;
+  &:first-child { padding-left: 10px; }
+  // The axis, drawn piece by piece so it scrolls with the papers.
+  &::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--border); transform-origin: left; }
+}
+.tlx--single .tlx__item::before { top: auto; bottom: 30px; }
+.tlx__year {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--gap) * 7px);
+  top: 50%;
+  translate: 0 -50%;
+  padding: 3px 10px;
+  font-family: $font-serif;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
+  color: var(--bg);
+  background: var(--paper);
+  border-radius: 999px;
+  .tlx__item:first-child & { left: 10px; }
+}
+.tlx--single .tlx__year { top: auto; bottom: 31px; translate: 0 50%; }
+.tlx__card {
+  position: absolute;
+  left: calc(var(--gap) * 7px);
+  bottom: calc(50% + 34px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 268px;
+  padding: 18px 20px 20px;
+  color: var(--text);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: $radius-lg;
+  transition: border-color .2s, box-shadow .2s;
+  .tlx__item:first-child & { left: 10px; }
+  // The stem down (or up) to the axis.
+  &::after { content: ""; position: absolute; left: 26px; top: 100%; width: 2px; height: 33px; background: var(--border); transition: background-color .2s; }
+  &:hover, &:focus-visible { text-decoration: none; border-color: var(--paper); box-shadow: var(--shadow-md); &::after { background: var(--paper); } }
+  &:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+}
+.tlx__item.is-below .tlx__card { bottom: auto; top: calc(50% + 34px); &::after { top: auto; bottom: 100%; } }
+.tlx--single .tlx__card { bottom: 64px; }
+.tlx__role { align-self: flex-start; margin-bottom: 2px; padding: 4px 10px; font-size: 12px; font-weight: 650; line-height: 1.45; color: var(--paper); background: color-mix(in srgb, var(--paper) 13%, var(--bg)); border-radius: $radius-sm; }
+.tlx__title { font-family: $font-serif; font-size: 17px; font-weight: 600; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.tlx__who { font-size: 13.5px; line-height: 1.6; color: var(--text-tertiary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+// As the track enters view the axis draws in, the years pop onto it and the papers rise.
+.js .tlx__track[data-reveal] {
+  .tlx__item::before { transform: scaleX(0); transition: transform .5s linear calc(var(--i) * 160ms); }
+  .tlx__year { scale: 0; transition: scale .35s cubic-bezier(.3, 1.6, .5, 1) calc(var(--i) * 160ms + 250ms); }
+  .tlx__card { opacity: 0; translate: 0 14px; transition: opacity .4s calc(var(--i) * 160ms + 350ms), translate .45s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * 160ms + 350ms), border-color .2s, box-shadow .2s; }
+  .tlx__item.is-below .tlx__card { translate: 0 -14px; }
+  &.is-in {
+    .tlx__item::before { transform: none; }
+    .tlx__year { scale: 1; }
+    .tlx__card { opacity: 1; translate: 0 0; }
+  }
+}
 
 .paper-card {
   margin: 0 0 $space-8;
@@ -638,42 +942,40 @@
   gap: $space-8;
 }
 .entry__h { font-size: $font-size-xs; font-weight: 650; text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-tertiary); margin: 0 0 $space-3; }
-.entry__links {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  li { margin: 0 0 $space-2; display: flex; flex-wrap: wrap; gap: 0 $space-3; align-items: baseline; }
-  a { font-family: $font-serif; font-size: 17px; }
-  span { font-size: $font-size-xs; color: var(--text-tertiary); }
+// "In context": each place the term is used, with what it means there when the entry says.
+.ctx { max-width: $content-max; margin-top: $space-12; padding-top: $space-6; border-top: 1px solid var(--border); }
+// Straight after the summary (no general text), the summary's own rule is the divider.
+.entry__summary + .ctx { margin-top: 0; padding-top: 0; border-top: 0; }
+.ctx__list { list-style: none; margin: 0; padding: 0; }
+.ctx__item { margin: 0; padding: $space-4 0 $space-5; & + & { border-top: 1px solid var(--border-light); } &:first-child { padding-top: $space-1; } }
+.ctx__where {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--text);
+  &:hover, &:focus-visible { text-decoration: none; .ctx__title { color: var(--term); } svg { opacity: 1; transform: translateX(3px); } }
+}
+.ctx__kind { font-size: 11.5px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--text-tertiary); }
+.ctx__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: $font-serif;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  transition: color .15s;
+  svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .45; transition: transform .2s, opacity .2s; }
+}
+.ctx__note {
+  margin-top: $space-3;
+  padding-left: $space-4;
+  border-left: 3px solid color-mix(in srgb, var(--term) 45%, transparent);
+  > :first-child { margin-top: 0; }
+  > :last-child { margin-bottom: 0; }
 }
 
 .glossary-filter { margin-bottom: $space-4; }
-.az {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $space-1;
-  margin-bottom: $space-6;
-  position: sticky;
-  top: $header-height;
-  background: var(--bg);
-  padding: $space-2 0;
-  border-bottom: 1px solid var(--border-light);
-  z-index: 1;
-  a { padding: $space-1 $space-2; font-weight: 600; font-size: $font-size-sm; }
-}
-.az__group { scroll-margin-top: calc(#{$header-height} + 48px); }
-.az__letter { font-family: $font-serif; font-size: 28px; font-weight: 600; border-bottom: 1px solid var(--text); padding-bottom: $space-1; margin: $space-8 0 $space-3; }
-.az__list { margin: 0; }
-.az__entry {
-  display: grid;
-  grid-template-columns: minmax(160px, 16rem) 1fr;
-  gap: $space-4;
-  padding: $space-3 0;
-  border-bottom: 1px solid var(--border-light);
-  @media (max-width: $bp-md) { grid-template-columns: 1fr; gap: 0; }
-}
-.az__entry dt { font-family: $font-serif; font-size: 18px; font-weight: 600; a { color: var(--text); } a:hover { color: var(--term); text-decoration: none; } }
-.az__entry dd { margin: 0; color: var(--text-secondary); font-family: $font-serif; }
 
 // ─── Math ────────────────────────────────────────────────────────────────────
 // Wide display formulas scroll on their own instead of widening the page.
@@ -683,7 +985,9 @@
 .standalone { max-width: $content-max; }
 
 @media (prefers-reduced-motion: reduce) {
-  .gpop, .card--link, .nav, .nav__collapse svg { transition: none !important; animation: none !important; }
+  .gpop, .card--link, .nav, .nav__collapse svg, .spine, .spine__page, .spine__list a,
+  .tlx__item::before, .tlx__year, .tlx__card, .book-view, .route__line::before, .route__head,
+  .route__dot, .route__meta, .route__title, .route__desc { transition: none !important; animation: none !important; }
 }
 
 // A card that replaced another card inside a glossary preview links back to it.
@@ -703,4 +1007,357 @@
   cursor: pointer;
   svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   &:hover { color: var(--text); background: var(--bg-secondary); }
+}
+
+// ─── Home ────────────────────────────────────────────────────────────────────
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: $space-8;
+  padding: $space-12 0 $space-10;
+  @media (max-width: $bp-md) { grid-template-columns: 1fr; padding-top: $space-8; .intro__art { order: -1; max-width: 420px; } }
+}
+.intro__title { margin: 0; font-family: $font-serif; font-size: clamp(40px, 5vw, 60px); font-weight: 650; line-height: 1.05; letter-spacing: -0.015em; span { color: var(--accent); } }
+.intro__tag { margin: $space-4 0 0; font-family: $font-serif; font-size: 21px; color: var(--text-secondary); }
+.intro__who {
+  font-style: italic;
+  font-weight: 600;
+  color: var(--text);
+  background: linear-gradient(var(--amber), var(--amber)) left bottom / 100% 2px no-repeat;
+  padding-bottom: 1px;
+  a#{&}:hover { color: var(--accent); text-decoration: none; background-image: linear-gradient(var(--accent), var(--accent)); }
+}
+.intro .home__search { margin-top: $space-8; }
+.intro__art { width: 100%; }
+
+// The neuron: blue cell, amber signal.
+.neuron { display: block; width: 100%; height: auto; overflow: visible; color: var(--accent); }
+.neuron__dendrites path, .neuron__terminals path { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; opacity: .55; }
+.neuron__dendrites path:nth-child(3n+2), .neuron__dendrites path:nth-child(3n) { stroke-width: 1.8; }
+.neuron__axon { fill: none; stroke: currentColor; stroke-width: 2.4; opacity: .55; }
+.neuron__myelin { fill: none; stroke: color-mix(in srgb, currentColor 28%, var(--bg)); stroke-width: 11; stroke-linecap: round; stroke-dasharray: 30 13; stroke-dashoffset: -14; }
+.neuron__terminals circle { fill: currentColor; opacity: .75; }
+.neuron__soma { fill: color-mix(in srgb, currentColor 16%, var(--bg)); stroke: currentColor; stroke-width: 2.6; }
+.neuron__nucleus { fill: currentColor; opacity: .45; }
+.neuron__halo { fill: none; stroke: var(--amber); stroke-width: 2; opacity: 0; }
+.neuron__pulses circle { fill: var(--amber); }
+.neuron__spike { filter: drop-shadow(0 0 4px var(--amber)); }
+.neuron__glow circle { fill: var(--amber); opacity: .35; }
+.neuron__glow { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .neuron__pulses, .neuron__halo, .neuron__glow { display: none; } }
+
+// Three doors, each with a small picture of what is behind it.
+.doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: $space-5; margin-bottom: $space-12; }
+.door {
+  --door-hue: var(--accent);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: border-color .2s, box-shadow .2s, transform .2s;
+  &:hover, &:focus-visible { text-decoration: none; border-color: color-mix(in srgb, var(--door-hue) 55%, var(--border)); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  &:focus-visible { outline: 2px solid var(--door-hue); outline-offset: 2px; }
+}
+.door--readings { --door-hue: var(--paper); }
+.door--glossary { --door-hue: var(--term); }
+.door__art { display: grid; place-items: center; height: 104px; background: color-mix(in srgb, var(--door-hue) 9%, var(--bg)); border-bottom: 1px solid color-mix(in srgb, var(--door-hue) 18%, var(--border)); }
+.door__body { display: flex; flex: 1; flex-direction: column; gap: $space-2; padding: $space-4 $space-5 $space-5; }
+.door__kind { font-family: $font-serif; font-size: 22px; font-weight: 600; color: var(--text); transition: color .2s; .door:hover & { color: var(--door-hue); } }
+.door__desc { flex: 1; color: var(--text-secondary); font-size: 15px; }
+.door__count { color: var(--text-tertiary); font-size: $font-size-sm; }
+
+.mini-spines { display: flex; align-items: flex-end; gap: 5px; height: 64px;
+  i { width: 13px; border-radius: 2px 3px 3px 2px; transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
+  i:nth-child(1) { height: 52px; background: var(--hue-0); }
+  i:nth-child(2) { height: 62px; background: var(--hue-1); transition-delay: .04s; }
+  i:nth-child(3) { height: 46px; background: var(--hue-2); transition-delay: .08s; }
+  i:nth-child(4) { height: 57px; background: var(--hue-3); transition-delay: .12s; }
+  i:nth-child(5) { height: 50px; background: var(--hue-0); transform: rotate(14deg); transform-origin: bottom left; margin-left: 4px; opacity: .7; }
+}
+.door:hover .mini-spines i:not(:last-child) { transform: translateY(-5px); }
+.mini-tl { position: relative; width: 170px; height: 60px;
+  &::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: color-mix(in srgb, var(--paper) 40%, var(--border)); }
+  i { position: absolute; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--paper); transition: transform .25s; }
+  i::after { content: ""; position: absolute; left: 4.5px; width: 2px; height: 16px; background: color-mix(in srgb, var(--paper) 40%, var(--border)); }
+  i:nth-child(odd)::after { bottom: 100%; }
+  i:nth-child(even)::after { top: 100%; }
+  i:nth-child(1) { left: 4%; } i:nth-child(2) { left: 30%; } i:nth-child(3) { left: 52%; } i:nth-child(4) { left: 96%; }
+}
+.door:hover .mini-tl i { animation: mini-pulse .9s ease; }
+.mini-tl i:nth-child(2) { animation-delay: .12s; } .mini-tl i:nth-child(3) { animation-delay: .24s; } .mini-tl i:nth-child(4) { animation-delay: .36s; }
+@keyframes mini-pulse { 30% { transform: scale(1.5); } }
+.mini-cards { position: relative; width: 120px; height: 72px;
+  > span { position: absolute; inset: 0; border-radius: 5px; background: var(--bg-elevated); border: 1px solid color-mix(in srgb, var(--term) 30%, var(--border)); transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
+  > span:first-child { z-index: 1; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; }
+  > span:last-child { transform: rotate(-6deg) translate(-6px, 3px); }
+  b { font-family: $font-serif; font-size: 20px; line-height: 1; color: var(--term); }
+  i { display: block; height: 4px; border-radius: 2px; background: var(--border); }
+  i:last-child { width: 65%; }
+}
+.door:hover .mini-cards > span:first-child { transform: translate(4px, -4px) rotate(3deg); }
+.door:hover .mini-cards > span:last-child { transform: rotate(-9deg) translate(-9px, 4px); }
+
+// ─── Books as covers on a shelf (/books/ and the home page) ─────────────────
+.bk { display: flex; flex-direction: column; gap: $space-2; color: var(--text); perspective: 900px; &:hover, &:focus-visible { text-decoration: none; } &:focus-visible { outline: none; } }
+.bk__cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 3 / 4;
+  max-width: 230px;
+  margin-bottom: $space-3;
+  padding: 18px 18px 14px 26px;
+  overflow: hidden;
+  --cover: var(--hue);
+  color: #fff;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .22), rgba(0, 0, 0, .05) 9px, rgba(255, 255, 255, .14) 10px, transparent 13px),
+    var(--cover);
+  // The dark theme's hues are light pastels, made for text on dark; as cloth they glare.
+  [data-theme="dark"] & { --cover: color-mix(in srgb, var(--hue) 42%, #1b1b1b); color: #f2f2f2; }
+  border-radius: 3px 8px 8px 3px;
+  box-shadow: 3px 3px 0 -1px var(--bg-elevated), 3px 3px 0 0 var(--border), 0 12px 24px -14px rgba(0, 0, 0, .45);
+  transform-origin: left center;
+  transition: transform .45s cubic-bezier(.2, .7, .2, 1), box-shadow .45s;
+  .net { position: absolute; left: 10px; right: 0; bottom: 18%; width: calc(100% - 10px); height: auto; opacity: .55; color: inherit; }
+  [data-theme="dark"] & .net { color: var(--hue); opacity: .8; }
+  .bk:hover &, .bk:focus-visible &, .is-lit & { transform: rotateY(-16deg) translateX(-2px); box-shadow: 10px 6px 0 -2px var(--bg-elevated), 10px 6px 0 -1px var(--border), 18px 22px 34px -16px rgba(0, 0, 0, .5); }
+  .bk:focus-visible & { outline: 2px solid var(--hue); outline-offset: 4px; }
+}
+.bk__title { position: relative; font-family: $font-serif; font-size: 21px; font-weight: 650; line-height: 1.2; text-wrap: balance; }
+.bk__mark { position: relative; margin-top: auto; font-size: 10.5px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
+.bk__meta { font-size: $font-size-xs; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--text-tertiary); }
+.bk__desc { max-width: 230px; color: var(--text-secondary); font-size: 15px; line-height: 1.5; }
+.net__edges line { stroke: currentColor; stroke-width: 1; opacity: .5; }
+.net__nodes circle { fill: none; stroke: currentColor; stroke-width: 1.4; }
+.net__sig line { stroke: currentColor; stroke-width: 2.2; stroke-dasharray: 5 6; }
+.net__sig circle { fill: currentColor; }
+.bk:hover .net__sig line, .is-lit .net__sig line { animation: net-flow .8s linear infinite; }
+@keyframes net-flow { to { stroke-dashoffset: -22; } }
+
+// ─── Readings as papers: one sheet, or a stack of them ──────────────────────
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-2;
+  aspect-ratio: 8.5 / 11;
+  max-width: 270px;
+  padding: 36px 22px 22px;
+  text-align: center;
+  color: var(--text);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  box-shadow: 0 10px 24px -16px rgba(0, 0, 0, .4);
+  transform: rotate(calc((var(--i) - 1) * 0.6deg));
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1), box-shadow .35s;
+  &:hover, &:focus-visible, .shelf__item.is-lit & { color: var(--text); text-decoration: none; transform: rotate(0) translateY(-8px); box-shadow: 0 26px 40px -22px rgba(0, 0, 0, .5); }
+  &:focus-visible { outline: 2px solid var(--paper); outline-offset: 4px; }
+  &:hover .sheet__title, .is-lit & .sheet__title { color: var(--paper); }
+}
+.shelf__item:nth-child(even) .sheet { transform: rotate(1deg); }
+// A reading of several papers: more sheets under the top one, fanning out on hover.
+.sheet--stack {
+  &::before, &::after { content: ""; position: absolute; inset: -1px; z-index: -1; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 2px; transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+  &::before { transform: rotate(-4deg) translate(-6px, 4px); }
+  &::after { transform: rotate(3deg) translate(6px, 6px); }
+  &:hover::before, .is-lit &::before { transform: rotate(-8deg) translate(-16px, 8px); }
+  &:hover::after, .is-lit &::after { transform: rotate(7deg) translate(16px, 10px); }
+}
+.sheet__tab { position: absolute; top: -12px; left: 14px; max-width: calc(100% - 28px); padding: 4px 10px; font-size: 11.5px; font-weight: 650; color: var(--bg); background: var(--paper); border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sheet__venue { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-tertiary); }
+.sheet__title { font-family: $font-serif; font-size: 17px; font-weight: 650; line-height: 1.3; transition: color .2s; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.sheet__who { font-family: $font-serif; font-size: 13.5px; font-style: italic; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sheet__abstract { display: flex; flex-direction: column; gap: 7px; width: 100%; margin-top: auto; transition: opacity .3s;
+  i { display: block; height: 5px; border-radius: 3px; background: var(--border-light); }
+  i:nth-child(1) { width: 38%; margin: 0 auto 3px; background: var(--border); }
+  i:nth-child(3) { width: 92%; } i:nth-child(5) { width: 96%; } i:nth-child(6) { width: 58%; }
+}
+.sheet__axis { position: relative; width: 86%; height: 14px; margin-top: auto;
+  &::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--border); }
+  i { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--paper); }
+}
+.sheet__years { display: flex; justify-content: space-between; width: 86%; font-size: 11.5px; font-variant-numeric: lining-nums; color: var(--text-tertiary); span:only-child { margin: 0 auto; } }
+
+// ─── Shelves: rows of cards that slide sideways once they are full ──────────
+// shelf.html; main.js decides, from the width, whether the cards wrap (they fit in `rows` rows)
+// or slide (they don't), and how many columns show.
+.shelf { position: relative; margin: 0 0 $space-12; }
+.shelf--books { --cw: 180px; --gap-x: #{$space-8}; --gap-y: #{$space-10}; }
+.shelf--readings { --cw: 210px; --gap-x: #{$space-10}; --gap-y: #{$space-12}; }
+.shelf__bar { display: flex; align-items: center; gap: $space-4; }
+.shelf__h { margin: 0; font-family: $font-serif; font-size: 24px; font-weight: 600; }
+.shelf__arrows { display: none; gap: $space-2; margin-left: auto; }
+.js .shelf:not(.is-static) .shelf__arrows { display: flex; }
+.shelf__h ~ .shelf__arrows, .shelf__h { min-height: 34px; }
+.shelf__track {
+  // Room for what a card does on hover (it lifts, tilts, fans its pages; a sheet's tab sits
+  // above it), which the scrolling box would otherwise cut off.
+  --pad-t: 30px;
+  --pad-x: 26px;
+  --pad-b: 34px;
+  --fade-l: var(--pad-x);
+  --fade-r: var(--pad-x);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--cw), 1fr));
+  gap: var(--gap-y) var(--gap-x);
+  margin: calc(-1 * var(--pad-t) + #{$space-2}) calc(-1 * var(--pad-x)) calc(-1 * var(--pad-b));
+  padding: var(--pad-t) var(--pad-x) var(--pad-b);
+  list-style: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+  &.is-dragging { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; user-select: none; }
+}
+.shelf__item { margin: 0; min-width: 0; }
+.shelf__track.is-scroll {
+  grid-template-columns: none;
+  grid-template-rows: repeat(var(--rows), auto);
+  grid-auto-flow: column;
+  // Exactly --fit columns fill the visible width; the rest wait to the right.
+  grid-auto-columns: calc((100% - (var(--fit) - 1) * var(--gap-x)) / var(--fit));
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--pad-x);
+  scroll-behavior: smooth;
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+  &.at-start { --fade-l: 0px; }
+  &.at-end { --fade-r: 0px; }
+  .shelf__item { scroll-snap-align: start; }
+}
+@media (prefers-reduced-motion: reduce) { .shelf__track.is-scroll { scroll-behavior: auto; } }
+
+// A page of shelves: the cards in the centre column, and the list of every card just to their left
+// (inside the shelf, see below). The side columns share the slack equally, so the cards stay
+// centred like every other page's, until the left one is down to the list's width; then the cards
+// give way to the right.
+.layout--index {
+  --list-w: 250px;
+  --list-gap: 96px;
+  grid-template-columns: minmax(calc(var(--list-w) + var(--list-gap)), 1fr) minmax(0, #{$content-max + 96px}) minmax(0, 1fr);
+  grid-template-areas: ". main .";
+  @media (max-width: $bp-toc) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main"; }
+  .main-content.hub { max-width: min(calc(#{$content-max} + 2 * var(--gutter)), 100%) !important; }
+}
+// The stage is exactly the cards' box: the track's padding (room for hover effects) is cancelled
+// by its negative margins, leaving $space-2 above the first row.
+.shelf__stage { position: relative; display: flow-root; }   // flow-root: keeps the track's margins inside
+.shelf-index {
+  position: absolute;
+  top: $space-2;
+  right: calc(100% + var(--list-gap, 96px));
+  display: flex;
+  flex-direction: column;
+  width: var(--list-w, 250px);
+  max-height: calc(100% - #{$space-2});
+  padding: 14px 8px 6px;
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 12px 28px -18px rgba(0, 0, 0, .25);
+  @media (max-width: $bp-toc) { display: none; }
+}
+.shelf-index__h {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 8px $space-2;
+  padding-bottom: $space-2;
+  font-size: $font-size-xs;
+  font-weight: 650;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  border-bottom: 1px solid var(--border-light);
+  span { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+}
+.shelf-index__list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 6px;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  li { margin: 0 0 1px; }
+  a {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 8px;
+    color: var(--text-secondary);
+    border-radius: $radius-md;
+    transition: background-color .15s, color .15s;
+    &:hover, &:focus-visible { color: var(--text); background: var(--sidebar-hover); text-decoration: none; }
+    &:hover .shelf-index__mark { transform: scaleY(1.25); }
+  }
+}
+.shelf-index__mark { justify-self: center; width: 5px; height: 20px; background: var(--hue); border-radius: 2px; transition: transform .2s; }
+.shelf-index__mark--paper, .shelf-index__mark--stack { width: 10px; height: 13px; background: var(--bg-elevated); border: 1.5px solid var(--paper); border-radius: 1px; }
+.shelf-index__mark--stack { box-shadow: 2px -2px 0 -0.5px var(--bg), 2px -2px 0 1px var(--paper); }
+.shelf-index__t { font-family: $font-serif; font-size: 15.5px; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.shelf-index__m { font-size: 12px; color: var(--text-tertiary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+// ─── The glossary as a dictionary ───────────────────────────────────────────
+.dict-tools { display: flex; flex-wrap: wrap; align-items: center; gap: $space-3 $space-5; margin-top: $space-6; .chips { margin: 0; } }
+.dict-find { position: relative; flex: 0 1 320px;
+  svg { position: absolute; left: 11px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); fill: none; stroke: var(--text-tertiary); stroke-width: 2; pointer-events: none; }
+  input { width: 100%; padding: 9px $space-3 9px 36px; font: inherit; font-size: 15px; color: var(--text); background: var(--bg-elevated); border: 1px solid var(--border); border-radius: $radius-md;
+    &::placeholder { color: var(--text-tertiary); }
+    &:focus { outline: none; border-color: var(--term); box-shadow: 0 0 0 3px var(--term-muted); } }
+}
+.alpha {
+  position: sticky;
+  top: $header-height;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0 0 $space-6;
+  padding: $space-2 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border-light);
+  a, span { display: grid; place-items: center; min-width: 30px; height: 30px; font-family: $font-serif; font-size: 16px; font-weight: 600; border-radius: $radius-md; }
+  a { color: var(--text); &:hover { color: var(--term); background: var(--term-muted); text-decoration: none; } }
+  span { color: var(--border); font-weight: 400; }
+}
+.dict { border-top: 1px solid var(--border); }
+.dict__group {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: baseline;
+  padding: $space-5 0 $space-6;
+  border-bottom: 1px solid var(--border-light);
+  scroll-margin-top: calc(#{$header-height} + 56px);
+  @media (max-width: $bp-sm) { grid-template-columns: 56px minmax(0, 1fr); }
+}
+.dict__letter { margin: 0; font-family: $font-serif; font-size: 42px; font-weight: 600; line-height: 1; color: var(--term); }
+.dict__terms { margin: 0; padding: 0; list-style: none; columns: 3 220px; column-gap: $space-10; }
+.dict__item { margin: 0; padding: 6px 0; break-inside: avoid; }
+// A title, underlined only when reached for; its definition is the hover card.
+.dict__term.xref--term {
+  font-family: $font-serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text);
+  text-decoration: none;
+  background: linear-gradient(var(--term), var(--term)) 0 100% / 0 1.5px no-repeat;
+  transition: background-size .25s ease, color .15s;
+  &:hover, &:focus-visible, &.is-peeked { color: var(--term); background: linear-gradient(var(--term), var(--term)) 0 100% / 100% 1.5px no-repeat; border-radius: 0; }
+}
+.dict__none { color: var(--text-tertiary); }
+
+@media (prefers-reduced-motion: reduce) {
+  .door, .mini-spines i, .mini-tl i, .mini-cards > span, .bk__cover, .net__sig line, .sheet, .sheet--stack::before, .sheet--stack::after { transition: none !important; animation: none !important; }
 }

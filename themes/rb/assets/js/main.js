@@ -7,7 +7,9 @@ document.documentElement.classList.add('js');
 // page does not jump.
 try {
   if (localStorage.getItem('sn-nav') === 'collapsed') document.documentElement.dataset.nav = 'collapsed';
-} catch (e) { /* storage blocked: start expanded */ }
+  // The same goes for how a book's contents are shown (spines, or a route map).
+  if (localStorage.getItem('sn-book-view') === 'route') document.documentElement.dataset.bookView = 'route';
+} catch (e) { /* storage blocked: defaults */ }
 
 // ─── Theme toggle (runs before DOMContentLoaded to prevent flash) ──────────────
 (function () {
@@ -209,66 +211,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 
-// ─── Search overlay ────────────────────────────────────────────────────────────
-document.addEventListener('DOMContentLoaded', function () {
-  var overlay   = document.getElementById('searchOverlay');
-  var trigger   = document.getElementById('searchTrigger');
-  if (!overlay) return;
-
-  var pagefindInitialised = false;
-
-  function openSearch() {
-    overlay.classList.add('is-open');
-    overlay.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-
-    // Initialise Pagefind UI once
-    if (!pagefindInitialised && window.PagefindUI) {
-      new PagefindUI({
-        element: '#search',
-        showSubResults: true,
-        showImages: false,
-        resetStyles: false,
-      });
-      pagefindInitialised = true;
-    }
-
-    // Auto-focus the input after short delay (lets animation settle)
-    setTimeout(function () {
-      var input = overlay.querySelector('.pagefind-ui__search-input');
-      if (input) input.focus();
-    }, 50);
-  }
-
-  function closeSearch() {
-    overlay.classList.remove('is-open');
-    overlay.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-  }
-
-  // Open on "/" keypress (unless user is typing in an input)
-  document.addEventListener('keydown', function (e) {
-    if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
-      e.preventDefault();
-      openSearch();
-    }
-    if (e.key === 'Escape') {
-      closeSearch();
-    }
-  });
-
-  if (trigger) trigger.addEventListener('click', openSearch);
-  document.querySelectorAll('[data-open-search]').forEach(function (b) {
-    b.addEventListener('click', openSearch);
-  });
-
-  // Click outside modal to close
-  overlay.addEventListener('click', function (e) {
-    if (e.target === overlay) closeSearch();
-  });
-});
-
-// ─── Left rail: search this book / series / glossary ──────────────────────────
+// ─── Left rail: search this book / reading / glossary ──────────────────────────
 // Typing narrows the contents list by title straight away. On the built site it also searches
 // the text of every page in scope with Pagefind (pages carry a `scope` filter); under
 // `hugo server` there is no index, so only the title filter works there.
@@ -367,7 +310,12 @@ document.addEventListener('DOMContentLoaded', function () {
     collapseBtn.title = label;
   }
 
+  var sidebar = document.getElementById('sidebar');
+  // After a click on «, hovering must not reopen the panel until the pointer has left the rail.
+  sidebar.addEventListener('mouseleave', function () { sidebar.classList.remove('no-peek'); });
+
   function set(collapsed) {
+    if (collapsed) sidebar.classList.add('no-peek');
     if (collapsed) html.dataset.nav = 'collapsed'; else delete html.dataset.nav;
     try { localStorage.setItem('sn-nav', collapsed ? 'collapsed' : 'open'); } catch (e) {}
     sync();
@@ -378,6 +326,169 @@ document.addEventListener('DOMContentLoaded', function () {
 
   toggles.forEach(function (b) {
     b.addEventListener('click', function () { set(html.dataset.nav !== 'collapsed'); });
+  });
+  sync();
+});
+
+// ─── A book's contents as spines ──────────────────────────────────────────────
+// One spine stands open. Clicking or focusing another opens it; so does resting the pointer
+// on it for a moment (only while the spines stand side by side, not stacked).
+document.addEventListener('DOMContentLoaded', function () {
+  var canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+  document.querySelectorAll('[data-spines]').forEach(function (row) {
+    var spines = Array.prototype.slice.call(row.querySelectorAll('.spine'));
+    var timer;
+    function open(s) {
+      spines.forEach(function (o) {
+        var on = o === s;
+        o.classList.toggle('is-open', on);
+        o.querySelector('.spine__edge').setAttribute('aria-expanded', String(on));
+      });
+    }
+    spines.forEach(function (s) {
+      var edge = s.querySelector('.spine__edge');
+      edge.addEventListener('click', function () { open(s); });
+      edge.addEventListener('focus', function () { open(s); });
+      s.addEventListener('mouseenter', function () {
+        if (!canHover.matches || getComputedStyle(row).flexDirection !== 'row') return;
+        clearTimeout(timer);
+        timer = setTimeout(function () { open(s); }, 140);
+      });
+      s.addEventListener('mouseleave', function () { clearTimeout(timer); });
+    });
+  });
+});
+
+// ─── Shelves (books and readings) ─────────────────────────────────────────────
+// A shelf shows at most `data-shelf` rows. While its cards fit, they wrap (plain CSS grid); when
+// they don't, it turns into a sliding row (or two) that shows exactly as many columns as fit.
+// Runs before the slider code below, so the arrows see the shelf's final shape.
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('[data-shelf]').forEach(function (track) {
+    var rows = +track.dataset.shelf || 1;
+    var n = track.children.length;
+    var last = '';
+    function shape() {
+      var cs = getComputedStyle(track);
+      var cw = parseFloat(cs.getPropertyValue('--cw')) || 200;
+      var gap = parseFloat(cs.columnGap) || 0;
+      var w = track.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      var fit = Math.max(1, Math.floor((w + gap) / (cw + gap)));
+      var key = fit + ':' + (n > fit * rows);
+      if (key === last) return;
+      last = key;
+      track.style.setProperty('--fit', fit);
+      track.style.setProperty('--rows', rows);
+      track.classList.toggle('is-scroll', n > fit * rows);
+      track.dispatchEvent(new Event('scroll'));   // let the slider re-check its ends
+    }
+    shape();
+    if ('ResizeObserver' in window) new ResizeObserver(shape).observe(track);
+    else window.addEventListener('resize', shape);
+  });
+
+  // Pointing at a name in the side list lights its card and brings it into view.
+  document.querySelectorAll('.shelf-index a[data-key]').forEach(function (a) {
+    var item = document.querySelector('.shelf__item[data-key="' + a.dataset.key + '"]');
+    if (!item) return;
+    var track = item.parentElement;
+    function on() {
+      item.classList.add('is-lit');
+      var pad = parseFloat(getComputedStyle(track).paddingLeft) || 0;
+      var x = item.offsetLeft;   // the track is positioned, so this is within its scrolling content
+      if (x - pad < track.scrollLeft || x + item.offsetWidth + pad > track.scrollLeft + track.clientWidth) {
+        track.scrollTo({ left: x - pad });
+      }
+    }
+    function off() { item.classList.remove('is-lit'); }
+    a.addEventListener('mouseenter', on);
+    a.addEventListener('focus', on);
+    a.addEventListener('mouseleave', off);
+    a.addEventListener('blur', off);
+  });
+});
+
+// ─── Sliders (a reading's timeline, shelves) ─────────────────────────────────────────────
+// Arrow buttons page through; the mouse can drag; trackpads and touch scroll natively.
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('[data-slider]').forEach(function (track) {
+    var box = track.closest('.shelf, .tlx') || track.parentElement;   // holds the arrows
+    var prev = box.querySelector('[data-dir="-1"]');
+    var next = box.querySelector('[data-dir="1"]');
+    function ends() {
+      var atStart = track.scrollLeft < 8;
+      var atEnd = track.scrollLeft + track.clientWidth > track.scrollWidth - 8;
+      track.classList.toggle('at-start', atStart);
+      track.classList.toggle('at-end', atEnd);
+      box.classList.toggle('is-static', atStart && atEnd);   // everything fits: no arrows
+      if (prev) prev.disabled = atStart;
+      if (next) next.disabled = atEnd;
+    }
+    [prev, next].forEach(function (b) {
+      if (b) b.addEventListener('click', function () { track.scrollBy({ left: +b.dataset.dir * track.clientWidth * 0.75 }); });
+    });
+    track.addEventListener('scroll', ends, { passive: true });
+    window.addEventListener('resize', ends);
+    ends();
+
+    var x0 = 0, s0 = 0, down = false, moved = false;
+    track.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      down = true; moved = false; x0 = e.clientX; s0 = track.scrollLeft;
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      if (!moved && Math.abs(e.clientX - x0) > 5) { moved = true; track.classList.add('is-dragging'); }
+      if (moved) track.scrollLeft = s0 - (e.clientX - x0);
+    });
+    window.addEventListener('pointerup', function () {
+      if (!down) return;
+      down = false;
+      if (!moved) return;
+      track.classList.remove('is-dragging');
+      // A drag that ends on a card is not a click on it.
+      track.addEventListener('click', function swallow(e) {
+        e.preventDefault();
+        track.removeEventListener('click', swallow, true);
+      }, true);
+      setTimeout(function () { track.scrollBy({ left: 0 }); }, 0);   // let snapping settle
+    });
+  });
+});
+
+// ─── Reveal on scroll ─────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function () {
+  var els = document.querySelectorAll('[data-reveal]');
+  if (!els.length) return;
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still || !('IntersectionObserver' in window)) {
+    els.forEach(function (el) { el.classList.add('is-in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.2 });
+  els.forEach(function (el) { io.observe(el); });
+});
+
+// ─── A book's contents: spines or route map ──────────────────────────────────
+document.addEventListener('DOMContentLoaded', function () {
+  var buttons = document.querySelectorAll('[data-book-view-set]');
+  if (!buttons.length) return;
+  var html = document.documentElement;
+  function sync() {
+    var view = html.dataset.bookView || 'spines';
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.bookViewSet === view)); });
+  }
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var view = b.dataset.bookViewSet;
+      if (view === 'route') html.dataset.bookView = 'route'; else delete html.dataset.bookView;
+      try { localStorage.setItem('sn-book-view', view); } catch (e) {}
+      sync();
+    });
   });
   sync();
 });

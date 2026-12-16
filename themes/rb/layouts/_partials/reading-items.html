@@ -1,0 +1,42 @@
+{{- /*
+Readings as papers, one <li> each, for a shelf (shelf.html). A reading of one paper is drawn as that
+paper's first page; a reading with an overview as a stack of pages, with its papers' years on a small
+axis.
+
+@context {slice} The pages under /readings/, in order.
+*/ -}}
+{{- range $i, $r := . }}
+{{- $years := partial "reading-years.html" . }}
+{{- if .IsSection }}
+{{- $papers := partial "papers.html" . }}
+<li class="shelf__item" data-key="{{ .RelPermalink }}" style="--i: {{ $i }}">
+  <a class="sheet sheet--stack" href="{{ .RelPermalink }}">
+    <span class="sheet__tab">{{ len $papers }} paper{{ if ne (len $papers) 1 }}s{{ end }}{{ with $years }} · {{ . }}{{ end }}</span>
+    <span class="sheet__venue">Reading with an overview</span>
+    <span class="sheet__title">{{ .Title }}</span>
+    {{ with .Description }}<span class="sheet__who">{{ . }}</span>{{ end }}
+    {{- with $papers }}
+    {{- $y0 := int ((index . 0).Params.paper.year | default 0) }}{{ $y1 := int ((index . (sub (len .) 1)).Params.paper.year | default 0) }}
+    <span class="sheet__axis" aria-hidden="true">
+      {{- range . }}
+      {{- $y := int (.Params.paper.year | default $y0) }}
+      {{- $at := 50.0 }}{{ if ne $y1 $y0 }}{{ $at = div (mul (sub $y $y0) 100.0) (sub $y1 $y0) }}{{ end }}
+      <i style="left: {{ $at }}%" title="{{ $y }}"></i>
+      {{- end }}
+    </span>
+    <span class="sheet__years" aria-hidden="true"><span>{{ $y0 }}</span>{{ if ne $y1 $y0 }}<span>{{ $y1 }}</span>{{ end }}</span>
+    {{- end }}
+  </a>
+</li>
+{{- else }}
+<li class="shelf__item" data-key="{{ .RelPermalink }}" style="--i: {{ $i }}">
+  <a class="sheet" href="{{ .RelPermalink }}">
+    {{ with .Params.paper.role }}<span class="sheet__tab">{{ . }}</span>{{ end }}
+    <span class="sheet__venue">{{ with .Params.paper.venue }}{{ . }}{{ end }}{{ with .Params.paper.year }} · {{ . }}{{ end }}</span>
+    <span class="sheet__title">{{ .Params.paper.title | default .LinkTitle }}</span>
+    <span class="sheet__who">{{ delimit (.Params.paper.authors | default slice) ", " }}</span>
+    <span class="sheet__abstract" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  </a>
+</li>
+{{- end }}
+{{- end }}

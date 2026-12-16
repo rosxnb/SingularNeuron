@@ -1,5 +1,6 @@
 {{- /*
-The left rail: the contents of where the reader is (this book, this series, or the glossary),
+The left rail: the contents of where the reader is (this book, this reading, all readings, or the
+glossary),
 with a search box scoped to it. Typing filters the list by title at once and, on the built site,
 also searches the text of every page in scope (Pagefind, filtered by `scope`; see scope-filter.html).
 
@@ -9,7 +10,9 @@ also searches the text of every page in scope (Pagefind, filtered by `scope`; se
 {{- $kind := .Section -}}
 {{- $local := .CurrentSection -}}
 {{- if eq $kind "glossary" }}{{ $local = site.GetPage "/glossary" }}{{ end -}}
-{{- $noun := index (dict "books" "book" "series" "series" "glossary" "glossary") $kind | default "section" -}}
+{{- $root := and (eq $kind "readings") $local.Parent.IsHome -}}
+{{- $placeholder := printf "Search this %s" (index (dict "books" "book" "readings" "reading" "glossary" "glossary") $kind | default "section") -}}
+{{- if $root }}{{ $placeholder = "Search all readings" }}{{ end -}}
 <aside class="sidebar" id="sidebar" aria-label="{{ $local.Title }} contents" tabindex="-1">
   <div class="nav">
     <div class="nav__head">
@@ -21,12 +24,13 @@ also searches the text of every page in scope (Pagefind, filtered by `scope`; se
       </div>
       <div class="nav__meta">
         {{- if eq $kind "books" }}{{ len $local.RegularPages }} chapters
-        {{- else if eq $kind "series" }}{{ len $local.RegularPages }} paper{{ if ne (len $local.RegularPages) 1 }}s{{ end }}
+        {{- else if $root }}{{ len $local.Pages }} reading{{ if ne (len $local.Pages) 1 }}s{{ end }}
+        {{- else if eq $kind "readings" }}{{ len $local.RegularPages }} paper{{ if ne (len $local.RegularPages) 1 }}s{{ end }}
         {{- else }}{{ len $local.RegularPages }} entries{{ end -}}
       </div>
       <div class="navsearch" data-scope="{{ $local.RelPermalink }}" data-pagefind="{{ "pagefind/pagefind.js" | relURL }}" hidden>
         <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input type="search" class="navsearch__input" placeholder="Search this {{ $noun }}" aria-label="Search {{ $local.Title }}" autocomplete="off" spellcheck="false">
+        <input type="search" class="navsearch__input" placeholder="{{ $placeholder }}" aria-label="Search {{ $local.Title }}" autocomplete="off" spellcheck="false">
       </div>
     </div>
     <div class="navsearch__results" aria-live="polite" hidden></div>
@@ -37,14 +41,21 @@ also searches the text of every page in scope (Pagefind, filtered by `scope`; se
       {{- $here := false }}{{ range .rows }}{{ if eq .page.RelPermalink $p.RelPermalink }}{{ $here = true }}{{ end }}{{ end }}
       {{- if .name }}
       <details class="tree__part"{{ if or $here (not $p.IsPage) }} open{{ end }}>
-        <summary><span class="tree__partno">Part {{ .partNumber }}</span>{{ .name }}</summary>
+        <summary><span class="tree__partno">Part {{ partial "roman.html" .partNumber }}</span>{{ .name }}</summary>
         {{ partial "nav-rows.html" (dict "rows" .rows "current" $p) }}
       </details>
       {{- else }}
       {{ partial "nav-rows.html" (dict "rows" .rows "current" $p) }}
       {{- end }}
       {{- end }}
-    {{- else if eq $kind "series" }}
+    {{- else if $root }}
+      <ol class="tree__rows">
+        {{- range $local.Pages }}
+        {{- $first := cond .IsSection (index (partial "papers.html" . | default (slice .)) 0) . }}
+        <li><a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $p.RelPermalink }} aria-current="page"{{ end }}><span class="tree__num tree__num--year">{{ $first.Params.paper.year }}</span>{{ .LinkTitle }}</a></li>
+        {{- end }}
+      </ol>
+    {{- else if eq $kind "readings" }}
       <ol class="tree__rows">
         <li><a href="{{ $local.RelPermalink }}"{{ if eq $local.RelPermalink $p.RelPermalink }} aria-current="page"{{ end }}><span class="tree__num"></span>Overview</a></li>
         {{- range partial "papers.html" $local }}

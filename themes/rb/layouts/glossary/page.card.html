@@ -1,6 +1,7 @@
 {{- /*
-The fragment the right-rail preview (and the mobile sheet) shows for this entry: title, aliases,
-summary, and the entry's opening paragraphs up to its first heading. Fetched by assets/js/portal.js.
+The fragment a term's hover card shows: title, aliases, summary, the entry's opening paragraphs up to
+its first heading, and its context notes (only the one for the page being read is shown). Fetched by
+assets/js/portal.js.
 */ -}}
 {{- $lead := index (split .Content "<h2") 0 -}}
 <article class="peekcard">
@@ -8,5 +9,12 @@ summary, and the entry's opening paragraphs up to its first heading. Fetched by 
   {{- with .Params.aka }}<div class="peekcard__aka">Also called {{ delimit . ", " " or " }}</div>{{ end }}
   {{- with .Params.summary }}<p class="peekcard__summary">{{ . | $.RenderString }}</p>{{ end }}
   {{- with trim $lead " \n" }}<div class="peekcard__lead prose">{{ . | safeHTML }}</div>{{ end }}
+  {{- /* Context notes: portal.js shows the one for the page the reader is on, and hides the rest. */}}
+  {{- range partial "glossary-contexts.html" . }}{{ if .body }}
+  <div class="peekcard__ctx" data-for="{{ .page.RelPermalink }}" hidden>
+    <div class="peekcard__ctx-h">In this {{ lower (partial "kind-label.html" .page) }}</div>
+    <div class="prose">{{ .body }}</div>
+  </div>
+  {{- end }}{{ end }}
   <a class="peekcard__more" href="{{ .RelPermalink }}">Read the full entry<svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></a>
 </article>

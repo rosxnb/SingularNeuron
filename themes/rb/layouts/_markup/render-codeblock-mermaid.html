@@ -1,2 +1,3 @@
-<div class="mermaid">{{- .Inner | safeHTML }}</div>
+{{- /* A Mermaid diagram. Its source is markup, not prose, so search leaves it out. */ -}}
+<div class="mermaid" data-pagefind-ignore>{{- .Inner | safeHTML }}</div>
 {{ .Page.Store.Set "hasMermaid" true }}

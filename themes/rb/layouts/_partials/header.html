@@ -1,7 +1,7 @@
 <div class="site-header__inner">
   {{/* Logo */}}
-  <a href="{{ "/" | relURL }}" class="site-logo">
-    <span class="site-logo__name">{{ site.Title }}</span>
+  <a href="{{ "/" | relURL }}" class="site-logo" aria-label="{{ site.Title }}, home">
+    <span class="site-logo__name" aria-hidden="true">{{ partial "wordmark.html" . }}</span>
   </a>
 
   {{/* Main nav */}}

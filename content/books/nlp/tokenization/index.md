@@ -31,7 +31,9 @@ a universal standard.
   words post-hoc in these languages is challenging.
 - **Infinite vocabulary growth:** The relationship between $∣V∣$ and $N$ follows **Herdan's Law** (or **Heap's Law**):
 
-$$ |V| = kN^{\beta} $$
+```math
+|V| = kN^{\beta}
+```
 
 where $k$ and $\beta$ are positive constants $(0 < \beta < 1)$.
 
@@ -186,11 +188,13 @@ to smaller subproblems.
 We build a matrix $D$ where $D[i, j]$ represents the edit distance between the first $i$ characters of the source string and the first $j$ characters of the target string.
 
 **Recurrence Relation:**
-$$ D[i, j] = \min \begin{cases} 
+```math
+D[i, j] = \min \begin{cases}
 D[i-1, j] + 1 & \text{(Deletion)} \\
 D[i, j-1] + 1 & \text{(Insertion)} \\
 D[i-1, j-1] + \text{sub-cost}(X_i, Y_j) & \text{(Substitution)}
-\end{cases} $$
+\end{cases}
+```
 *Where $\text{sub-cost} = 0$ if characters match, and $2$ if they differ.*
 
 **Base Cases:**

@@ -60,9 +60,9 @@ Since every internal node must have exactly $N$ children:
 
 Minimum nodes:
 
-$$
+```math
 n_{min} = Nh + 1
-$$
+```
 
 ---
 
@@ -72,25 +72,25 @@ Maximum nodes occur when the tree is perfectly balanced.
 
 Level-wise node count:
 
-$$
+```math
 1 + N + N^2 + N^3 + \dots + N^h
-$$
+```
 
 This is a geometric series.
 
 Using sum formula:
 
-$$
+```math
 n_{max} = \frac{N^{h+1} - 1}{N - 1}
-$$
+```
 
 ---
 
 Hence,
 
-$$
+```math
 Nh + 1 \leq n \leq \frac{N^{h+1} - 1}{N - 1}
-$$
+```
 
 {{< callout type="note" title="Quick Mental Model" >}}
 - Maximum nodes → fully balanced tree  
@@ -111,15 +111,15 @@ Minimum height occurs when the tree is as balanced as possible (maximum branchin
 
 From:
 
-$$
+```math
 n = \frac{N^{h+1} - 1}{N - 1}
-$$
+```
 
 Solving for $h$:
 
-$$
+```math
 h_{min} = \left\lceil \log_N(n(N-1) + 1) \right\rceil - 1
-$$
+```
 
 ---
 
@@ -129,15 +129,15 @@ Maximum height occurs when the tree is as skewed as possible.
 
 Using:
 
-$$
+```math
 n = Nh + 1
-$$
+```
 
 Solving for $h$:
 
-$$
+```math
 h_{max} = \frac{n - 1}{N}
-$$
+```
 
 ---
 
@@ -155,27 +155,27 @@ But total nodes except root = $n - 1$
 
 Using tree property:
 
-$$
+```math
 Ni = n - 1
-$$
+```
 
 Since:
 
-$$
+```math
 n = i + e
-$$
+```
 
 Substituting:
 
-$$
+```math
 Ni = i + e - 1
-$$
+```
 
 Solving:
 
-$$
+```math
 e = (N - 1)i + 1
-$$
+```
 
 <br />
 
@@ -206,9 +206,9 @@ graph TD
 
 - Internal nodes ($i$) = 2
 - Using formula:  
-  $$
+  ```math
   e = (N - 1)i + 1 = (3 - 1)\cdot 2 + 1 = 5
-  $$
+  ```
 
 So we should have 5 leaf nodes.
 
@@ -217,9 +217,9 @@ So we should have 5 leaf nodes.
 - Number of leaves grows linearly with internal nodes.
 - For binary tree ($N = 2$):
 
-  $$
+  ```math
   e = i + 1
-  $$
+  ```
 
   (Classic property of strict binary tree)
 

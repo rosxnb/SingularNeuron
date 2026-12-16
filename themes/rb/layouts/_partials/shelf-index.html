@@ -1,0 +1,29 @@
+{{- /*
+The list beside a shelf: every book or reading by name, in a panel to the left of the shelf
+(see shelf.html), so a long shelf stays easy to find your way in. Pointing at a name brings its card into view
+and lights it.
+
+@context {slice}  pages  Books or readings, in shelf order.
+@context {string} kind   "books" or "readings".
+@context {string} label  Heading, e.g. "All books".
+*/ -}}
+<aside class="shelf-index shelf-index--{{ .kind }}" aria-label="{{ .label }}">
+  <div class="shelf-index__h">{{ .label }}<span>{{ len .pages }}</span></div>
+  <ol class="shelf-index__list">
+    {{- range $i, $p := .pages }}
+    <li>
+      <a href="{{ .RelPermalink }}" data-key="{{ .RelPermalink }}" style="--hue: var(--hue-{{ mod $i 4 }})">
+        {{- if eq $.kind "books" }}
+        <span class="shelf-index__mark" aria-hidden="true"></span>
+        <span class="shelf-index__t">{{ .Title }}</span>
+        <span class="shelf-index__m">{{ len .RegularPages }} ch.</span>
+        {{- else }}
+        <span class="shelf-index__mark shelf-index__mark--{{ if .IsSection }}stack{{ else }}paper{{ end }}" aria-hidden="true"></span>
+        <span class="shelf-index__t">{{ .LinkTitle }}</span>
+        <span class="shelf-index__m">{{ partial "reading-years.html" . }}</span>
+        {{- end }}
+      </a>
+    </li>
+    {{- end }}
+  </ol>
+</aside>

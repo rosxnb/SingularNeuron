@@ -1,9 +1,9 @@
-{{- /* "Chapter", "Paper", "Term", "Book" or "Series" for a page, from where it lives. Returns a string. */ -}}
+{{- /* "Chapter", "Paper", "Term", "Book" or "Reading" for a page, from where it lives. Returns a string. */ -}}
 {{- $s := .Section -}}
 {{- $label := "" -}}
 {{- if .IsPage -}}
-  {{- $label = index (dict "books" "Chapter" "series" "Paper" "glossary" "Term") $s | default "" -}}
+  {{- $label = index (dict "books" "Chapter" "readings" "Paper" "glossary" "Term") $s | default "" -}}
 {{- else if and .IsSection (not .Parent.IsHome) -}}
-  {{- $label = index (dict "books" "Book" "series" "Series") $s | default "" -}}
+  {{- $label = index (dict "books" "Book" "readings" "Reading") $s | default "" -}}
 {{- end -}}
 {{- return $label -}}

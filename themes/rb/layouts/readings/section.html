@@ -1,0 +1,60 @@
+{{ define "main" }}
+{{- if .Parent.IsHome -}}
+{{- /* /readings/: readings of one paper and readings of several, in one list. */ -}}
+<div class="layout layout--index">
+  <main class="main-content hub">
+    <header class="hub__hero">
+      <h1 class="hub__title">{{ .Title }}</h1>
+      {{ with .Description }}<p class="hub__lead">{{ . }}</p>{{ end }}
+    </header>
+    {{ partial "shelf.html" (dict "items" (partial "reading-items.html" .Pages) "n" (len .Pages) "rows" 2 "kind" "readings" "label" "Readings"
+         "aside" (partial "shelf-index.html" (dict "pages" .Pages "kind" "readings" "label" "All readings"))) }}
+  </main>
+</div>
+{{- else -}}
+{{- /* A reading of several papers: its text is the synthesis; the timeline comes from [paper]. */ -}}
+{{- $papers := partial "papers.html" . -}}
+<div class="layout">
+  {{ partial "nav-local.html" . }}
+  <main class="main-content">
+    {{ partial "breadcrumbs.html" . }}
+    <article data-pagefind-body data-pagefind-filter="type:Reading">
+      {{ partial "scope-filter.html" . }}
+      <header class="article-header">
+        <div class="eyebrow eyebrow--paper" data-pagefind-ignore>Reading · {{ len $papers }} paper{{ if ne (len $papers) 1 }}s{{ end }}</div>
+        <h1 class="article-title">{{ .Title }}</h1>
+        {{ with .Description }}<p class="article-lead">{{ . }}</p>{{ end }}
+      </header>
+      {{- with $papers }}
+      {{- /* The papers on a year axis you slide along. Gaps follow the years (capped), and the
+           papers alternate above and below the axis. */}}
+      <div class="tlx{{ if eq (len .) 1 }} tlx--single{{ end }}" role="region" aria-label="Papers by year">
+        <div class="tlx__nav">
+          <button class="tlx__arrow" type="button" data-dir="-1" aria-label="Earlier papers"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m10 3-5 5 5 5"/></svg></button>
+          <button class="tlx__arrow" type="button" data-dir="1" aria-label="Later papers"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+        </div>
+        <ol class="tlx__track" data-slider data-reveal>
+          {{- $prev := 0 }}
+          {{- range $i, $p := . }}
+          {{- $y := int (.Params.paper.year | default 0) }}
+          {{- $gap := cond (or (eq $i 0) (eq $prev 0) (eq $y 0)) 0 (math.Min 20 (math.Max 0 (sub $y $prev))) }}
+          {{- $prev = $y }}
+          <li class="tlx__item{{ if not (modBool $i 2) }} is-below{{ end }}" style="--gap: {{ $gap }}; --i: {{ $i }}">
+            {{ with $y }}<span class="tlx__year">{{ . }}</span>{{ else }}<span class="tlx__year">n.d.</span>{{ end }}
+            <a class="tlx__card" href="{{ .RelPermalink }}">
+              {{ with .Params.paper.role }}<span class="tlx__role">{{ . }}</span>{{ end }}
+              <span class="tlx__title">{{ .Params.paper.title | default .LinkTitle }}</span>
+              <span class="tlx__who">{{ partial "paper-short.html" . }}{{ with .Params.paper.venue }} · {{ . }}{{ end }}</span>
+            </a>
+          </li>
+          {{- end }}
+        </ol>
+      </div>
+      {{- end }}
+      <div class="prose">{{ .Content }}</div>
+    </article>
+  </main>
+  {{ partial "rail.html" . }}
+</div>
+{{- end -}}
+{{ end }}

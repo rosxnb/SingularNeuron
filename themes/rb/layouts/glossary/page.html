@@ -1,6 +1,4 @@
 {{ define "main" }}
-{{- $key := .File.ContentBaseName -}}
-{{- $back := index (partialCached "glossary-backlinks.html" "all") $key | default slice -}}
 <div class="layout">
   {{ partial "nav-local.html" . }}
   <main class="main-content">
@@ -13,18 +11,29 @@
         {{ with .Params.aka }}<div class="entry__aka" data-pagefind-ignore>Also called {{ delimit . ", " " or " }}</div>{{ end }}
       </header>
       {{ with .Params.summary }}<p class="article-lead entry__summary">{{ . | $.RenderString }}</p>{{ end }}
-      <div class="prose">{{ .Content }}</div>
-      {{- if or .Params.related $back }}
+      {{- /* An entry may have nothing but context notes, which print nothing here. */}}
+      {{- with trim (string .Content) " \n\t" }}<div class="prose">{{ . | safeHTML }}</div>{{ end }}
+      {{- /* Where the term is used, each place with what the term means there, if the entry says. */}}
+      {{- with partial "glossary-contexts.html" . }}
+      <section class="ctx" aria-labelledby="ctx-h">
+        <h2 class="entry__h" id="ctx-h">In context</h2>
+        <ol class="ctx__list">
+          {{- range . }}
+          <li class="ctx__item{{ if .body }} has-note{{ end }}">
+            {{- with .page }}
+            <a class="ctx__where" href="{{ .RelPermalink }}">
+              <span class="ctx__kind">{{ partial "kind-label.html" . }}{{ with .CurrentSection }}{{ if not .IsHome }} · {{ .Title }}{{ end }}{{ end }}</span>
+              <span class="ctx__title">{{ .LinkTitle }}<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+            </a>
+            {{- end }}
+            {{- with .body }}<div class="ctx__note prose">{{ . }}</div>{{ end }}
+          </li>
+          {{- end }}
+        </ol>
+      </section>
+      {{- end }}
+      {{- with .Params.related }}
       <footer class="entry__foot">
-        {{- with $back }}
-        <section>
-          <h2 class="entry__h">Appears in</h2>
-          <ul class="entry__links">
-            {{- range . }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a><span>{{ partial "kind-label.html" . }} · {{ with .CurrentSection }}{{ .Title }}{{ end }}</span></li>{{ end }}
-          </ul>
-        </section>
-        {{- end }}
-        {{- with .Params.related }}
         <section>
           <h2 class="entry__h">Related</h2>
           <ul class="chips">
@@ -34,7 +43,6 @@
             {{- end }}
           </ul>
         </section>
-        {{- end }}
       </footer>
       {{- end }}
     </article>

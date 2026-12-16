@@ -1,4 +1,12 @@
-{{- /* Tags a searchable page with the book, series or glossary it belongs to, for the rail's scoped search. */ -}}
+{{- /* Tags a searchable page for Pagefind:
+     - `section` (books, readings, glossary): the categories of the search window (search.js);
+     - `scope`: the book, reading or glossary it belongs to, for the rail's scoped search. Everything
+       under /readings/ is also in the /readings/ scope, which the rail of a reading of one paper
+       searches. */ -}}
+<span hidden data-pagefind-filter="section:{{ .Section }}"></span>
 {{- $scope := .CurrentSection.RelPermalink -}}
 {{- if eq .Section "glossary" }}{{ $scope = (site.GetPage "/glossary").RelPermalink }}{{ end -}}
 <span hidden data-pagefind-filter="scope[data-scope]" data-scope="{{ $scope }}"></span>
+{{- if eq .Section "readings" }}{{ with site.GetPage "/readings" }}{{ if ne .RelPermalink $scope }}
+<span hidden data-pagefind-filter="scope[data-scope]" data-scope="{{ .RelPermalink }}"></span>
+{{- end }}{{ end }}{{ end -}}

@@ -121,16 +121,16 @@ Often summarized simply as: **"Neurons that fire together, wire together."**
 
 If neuron $x_i$ repeatedly triggers neuron $y$, the synaptic connection between them strengthens. In mathematical terms, the weight ($w_i$) of the $i^{th}$ neuron's input to the output neuron $y$ updates as follows:
 
-$$
+```math
 w_i = w_i + \eta x_i y
-$$
+```
 
 Numerous later modifications to basic Hebbian Learning introduced concepts like weight normalization and forgetting. For example, Generalized Hebbian Learning (also known as **Sanger's rule**)
 distributes the contribution of an input incrementally over multiple outputs:
 
-$$
+```math
 w_{ij} = w_{ij} + \eta y_j \left( x_i - \sum_{k=1}^{j} w_{ik} y_k  \right)
-$$
+```
 
 This conceptual formula forms the bedrock of many modern machine learning algorithms.
 
@@ -207,19 +207,19 @@ Rosenblatt's Perceptron improved upon the Hebbian learning method by introducing
 - Multiple inputs are combined linearly.
 - **Threshold logic**: The neuron fires if the weighted sum of inputs exceeds a specific threshold.
 
-$$
+```math
 Y = \begin{cases} 
-1 & \text{if } \sum_{i} w_i x_i - T > 0 \\\\ 
+1 & \text{if } \sum_{i} w_i x_i - T > 0 \\ 
 0 & \text{else} 
 \end{cases}
-$$
+```
 
 Rosenblatt also formalized a supervised learning algorithm. The core idea was: to teach a perceptron a specific function, provide it with continuous examples of input-output pairs.
 Because the output is Boolean (it either fires or it doesn't), the algorithm scales the weights by the difference between the desired output and the actual output.
 
-$$
+```math
 w = w + \eta (d(x) - y(x)) x
-$$
+```
 
 In this Sequential Learning equation:
 - $d(x)$ is the desired target output for input $x$.

@@ -1,12 +1,12 @@
 baseURL = "https://singularneuron.pages.dev/"
 locale = "en-us"
-title = "Singular Neuron"
+title = "SingularNeuron"
 theme = "rb"
 
 # "Last updated" on every page comes from git.
 enableGitInfo = true
 
-# Content is organized by section (books, series, glossary), not by tags.
+# Content is organized by section (books, readings, glossary), not by tags.
 disableKinds = ["taxonomy", "term"]
 
 # Old paths listed in a page's `aliases` become real 301s in the generated _redirects file
@@ -14,7 +14,12 @@ disableKinds = ["taxonomy", "term"]
 disableAliases = true
 
 [params]
-    description = "Books, paper series and a glossary on machine learning, language and computer systems."
+    # For search engines and link previews.
+    description = "Books, close readings of research papers, and a glossary on machine learning, language and computer systems."
+    # The home page's byline: "Knowledge through the lens of <name>". Set url to make the name a link.
+    [params.byline]
+        name = "rosxnb"
+        url = ""
 
 # Cloudflare wants the file named exactly "_redirects", with no extension.
 [mediaTypes."text/redirects"]
@@ -66,8 +71,8 @@ disableAliases = true
         url = "/books/"
         weight = 1
     [[menu.main]]
-        name = "Series"
-        url = "/series/"
+        name = "Readings"
+        url = "/readings/"
         weight = 2
     [[menu.main]]
         name = "Glossary"

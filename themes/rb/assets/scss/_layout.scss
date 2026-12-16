@@ -55,7 +55,7 @@
   // The panes inside scroll on their own; see .panes in _library.scss.
   overflow: hidden;
   padding: 0;
-  border-right: 1px solid var(--border);
+  background: var(--bg-sidebar);
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
 
@@ -66,7 +66,7 @@
     top: $header-height;
     left: 0;
     width: min(#{$sidebar-width + $space-8}, 82vw);
-    background-color: var(--bg);
+    background-color: var(--bg-sidebar);
     z-index: 100;
     box-shadow: var(--shadow-md);
     transform: translateX(-100%);
@@ -180,40 +180,6 @@
 // ─── Content width limiter inside main ─────────────────────────────────────────
 .prose {
   max-width: $content-max;
-}
-
-// ─── Page footer ───────────────────────────────────────────────────────────────
-.site-footer {
-  border-top: 1px solid var(--border);
-  padding: $space-6 $space-8;
-  color: var(--text-tertiary);
-  font-size: $font-size-sm;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: $space-4;
-  flex-wrap: wrap;
-
-  @media (max-width: $bp-md) {
-    padding: $space-4;
-    flex-direction: column;
-    text-align: center;
-  }
-
-  a {
-    color: var(--text-tertiary);
-    &:hover { color: var(--accent); }
-  }
-}
-
-.footer__links {
-  display: flex;
-  gap: $space-5;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-
-  li { margin: 0; }
 }
 
 // ─── Sidebar overlay scrim ─────────────────────────────────────────────────────

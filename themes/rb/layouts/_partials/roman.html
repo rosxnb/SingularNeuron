@@ -1,0 +1,9 @@
+{{- /* A positive integer as a Roman numeral: 4 → "IV". @context {int} @returns {string} */ -}}
+{{- $n := int . -}}
+{{- $out := "" -}}
+{{- range slice (slice 1000 "M") (slice 900 "CM") (slice 500 "D") (slice 400 "CD") (slice 100 "C") (slice 90 "XC") (slice 50 "L") (slice 40 "XL") (slice 10 "X") (slice 9 "IX") (slice 5 "V") (slice 4 "IV") (slice 1 "I") -}}
+  {{- $v := index . 0 -}}
+  {{- $s := index . 1 -}}
+  {{- range seq 4 }}{{ if ge $n $v }}{{ $out = printf "%s%s" $out $s }}{{ $n = sub $n $v }}{{ end }}{{ end -}}
+{{- end -}}
+{{- return $out -}}

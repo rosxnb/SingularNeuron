@@ -1,55 +1,91 @@
 {{ define "main" }}
-{{- /* A–Z index with a letter jump bar and a domain filter (the filter works without JS as plain anchors). */ -}}
+{{- /* The glossary as the index at the back of a book: a full A–Z bar (letters without entries
+       greyed), then each letter with its terms beside it, by title only; a term's definition is a
+       hover away (its card). With JavaScript, a find box (titles and other names) and a domain filter. */ -}}
 {{- $entries := sort .RegularPages "Title" -}}
 {{- $domains := slice -}}
 {{- range $entries }}{{ range .Params.domain }}{{ if not (in $domains .) }}{{ $domains = $domains | append . }}{{ end }}{{ end }}{{ end -}}
+{{- $have := slice -}}
+{{- range $entries }}{{ $l := substr .Title 0 1 | upper }}{{ if not (in $have $l) }}{{ $have = $have | append $l }}{{ end }}{{ end -}}
+{{- $az := split "ABCDEFGHIJKLMNOPQRSTUVWXYZ" "" -}}
 <div class="layout layout--full">
   <main class="main-content hub">
     <header class="hub__hero">
       <h1 class="hub__title">{{ .Title }}</h1>
       {{ with .Description }}<p class="hub__lead">{{ . }}</p>{{ end }}
-    </header>
-    {{- with $domains }}
-    <div class="chips glossary-filter" role="group" aria-label="Filter by domain" hidden>
-      <button type="button" class="chip is-on" data-domain="">All</button>
-      {{- range sort . }}<button type="button" class="chip" data-domain="{{ . }}">{{ . | strings.FirstUpper }}</button>{{ end }}
-    </div>
-    {{- end }}
-    {{- $letters := slice -}}
-    {{- range $entries }}{{ $l := substr .Title 0 1 | upper }}{{ if not (in $letters $l) }}{{ $letters = $letters | append $l }}{{ end }}{{ end }}
-    <nav class="az" aria-label="Jump to letter">{{ range $letters }}<a href="#letter-{{ . }}">{{ . }}</a>{{ end }}</nav>
-    {{- range $letters }}
-    {{- $l := . }}
-    <section class="az__group" id="letter-{{ $l }}">
-      <h2 class="az__letter">{{ $l }}</h2>
-      <dl class="az__list">
-        {{- range $entries }}{{ if eq (substr .Title 0 1 | upper) $l }}
-        <div class="az__entry" data-domains="{{ delimit (.Params.domain | default slice) " " }}">
-          <dt><a href="{{ .RelPermalink }}">{{ .Title }}</a></dt>
-          <dd>{{ with .Params.summary }}{{ . | $.RenderString }}{{ end }}</dd>
+      <div class="dict-tools" hidden>
+        <label class="dict-find">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" placeholder="Find a term" aria-label="Find a term" autocomplete="off" spellcheck="false">
+        </label>
+        {{- with $domains }}
+        <div class="chips glossary-filter" role="group" aria-label="Filter by domain">
+          <button type="button" class="chip is-on" data-domain="" aria-pressed="true">All</button>
+          {{- range sort . }}<button type="button" class="chip" data-domain="{{ . }}" aria-pressed="false">{{ if le (len .) 3 }}{{ upper . }}{{ else }}{{ strings.FirstUpper . }}{{ end }}</button>{{ end }}
         </div>
-        {{- end }}{{ end }}
-      </dl>
-    </section>
-    {{- end }}
+        {{- end }}
+      </div>
+    </header>
+
+    <nav class="alpha" aria-label="Jump to letter">
+      {{- range $az }}{{ if in $have . }}<a href="#letter-{{ . }}">{{ . }}</a>{{ else }}<span aria-hidden="true">{{ . }}</span>{{ end }}{{ end }}
+      {{- range $have }}{{ if not (in $az .) }}<a href="#letter-{{ . | urlize }}">{{ . }}</a>{{ end }}{{ end }}
+    </nav>
+
+    <div class="dict">
+      {{- range $have }}
+      {{- $l := . }}
+      <section class="dict__group" id="letter-{{ $l | urlize }}" aria-labelledby="h-{{ $l | urlize }}">
+        <h2 class="dict__letter" id="h-{{ $l | urlize }}">{{ $l }}</h2>
+        <ul class="dict__terms">
+          {{- range $entries }}{{ if eq (substr .Title 0 1 | upper) $l }}
+          <li class="dict__item" data-domains="{{ delimit (.Params.domain | default slice) " " }}" data-find="{{ lower (delimit (slice .Title | append (.Params.aka | default slice)) " ") }}">
+            <a class="dict__term xref xref--term" href="{{ .RelPermalink }}"{{ with .OutputFormats.Get "card" }} data-card="{{ .RelPermalink }}"{{ end }}>{{ .Title }}</a>
+          </li>
+          {{- end }}{{ end }}
+        </ul>
+      </section>
+      {{- end }}
+    </div>
+    <p class="dict__none" hidden>No term matches. Try a shorter word, or another domain.</p>
   </main>
 </div>
 <script>
   (function () {
-    var bar = document.querySelector('.glossary-filter');
-    if (!bar) return;
-    bar.hidden = false;
-    bar.addEventListener('click', function (e) {
+    var tools = document.querySelector('.dict-tools');
+    if (!tools) return;
+    tools.hidden = false;
+    var input = tools.querySelector('input');
+    var bar = tools.querySelector('.glossary-filter');
+    var domain = '';
+    function apply() {
+      var q = input.value.trim().toLowerCase();
+      var shown = 0;
+      document.querySelectorAll('.dict__item').forEach(function (el) {
+        var ok = (!domain || (' ' + el.dataset.domains + ' ').indexOf(' ' + domain + ' ') >= 0) &&
+                 (!q || el.dataset.find.indexOf(q) >= 0);
+        el.hidden = !ok;
+        if (ok) shown++;
+      });
+      document.querySelectorAll('.dict__group').forEach(function (g) {
+        g.hidden = !g.querySelector('.dict__item:not([hidden])');
+      });
+      document.querySelector('.dict__none').hidden = shown > 0;
+    }
+    input.addEventListener('input', apply);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { input.value = ''; apply(); }
+      if (e.key === 'Enter') { var a = document.querySelector('.dict__item:not([hidden]) a'); if (a) a.click(); }
+    });
+    if (bar) bar.addEventListener('click', function (e) {
       var b = e.target.closest('[data-domain]');
       if (!b) return;
-      bar.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('is-on', c === b); });
-      var d = b.dataset.domain;
-      document.querySelectorAll('.az__entry').forEach(function (el) {
-        el.hidden = d && (' ' + el.dataset.domains + ' ').indexOf(' ' + d + ' ') < 0;
+      domain = b.dataset.domain;
+      bar.querySelectorAll('.chip').forEach(function (c) {
+        c.classList.toggle('is-on', c === b);
+        c.setAttribute('aria-pressed', String(c === b));
       });
-      document.querySelectorAll('.az__group').forEach(function (g) {
-        g.hidden = !g.querySelector('.az__entry:not([hidden])');
-      });
+      apply();
     });
   })();
 </script>

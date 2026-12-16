@@ -8,4 +8,8 @@ related = ["matrix-product", "softmax"]
 +++
 
 Large and positive when the vectors point the same way, near 0 when they are unrelated (orthogonal),
-negative when they are opposed. Attention uses it as a **similarity score**.
+negative when they are opposed.
+
+{{< context "/books/nlp/transformer" >}}
+Attention uses it as a **similarity score**.
+{{< /context >}}

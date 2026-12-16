@@ -1,0 +1,20 @@
+{{- /*
+What a glossary entry means in one particular chapter or paper, as opposed to in general:
+
+  {{< context "/books/nlp/transformer" >}}
+  Row $i$ of $XW$ is $x_iW$: multiplying on the right transforms each token separately.
+  {{< /context >}}
+
+Nothing is printed where the note is written. The entry's page shows it under "In context", headed by
+the page it belongs to (see glossary-contexts.html); the term's hover card shows it only on that page.
+A page that does not exist is a build error (a warning on a draft).
+*/ -}}
+{{- $ref := .Get 0 -}}
+{{- with site.GetPage $ref -}}
+  {{- $body := $.Inner | $.Page.RenderString (dict "display" "block") -}}
+  {{- /* Keyed by page, so rendering the content again (once per output format) changes nothing. */ -}}
+  {{- $.Page.Store.SetInMap "contexts" .RelPermalink (dict "page" . "body" $body "ord" $.Ordinal) -}}
+{{- else -}}
+  {{- $msg := printf "%s: context page %q does not exist" $.Position $ref -}}
+  {{- if $.Page.Draft }}{{ warnf "%s" $msg }}{{ else }}{{ errorf "%s" $msg }}{{ end -}}
+{{- end -}}

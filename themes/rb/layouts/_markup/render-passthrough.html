@@ -1,2 +1,7 @@
-{{- /* $…$, $$…$$, \(…\) and \[…\] from the Goldmark passthrough extension (see hugo.toml). */ -}}
-{{- partial "math.html" (dict "tex" .Inner "display" (eq .Type "block") "pos" .Position) -}}
+{{- /* $…$ and \(…\) inline math from the Goldmark passthrough extension (see hugo.toml).
+     Display math goes in a ```math block (render-codeblock-math.html); a $$…$$ or \[…\] block
+     stops the build so the two styles never mix. */ -}}
+{{- if eq .Type "block" -}}
+  {{- errorf "%s: display math goes in a ```math block now, not $$…$$ or \\[…\\]" .Position -}}
+{{- end -}}
+{{- partial "math.html" (dict "tex" .Inner "display" false "pos" .Position) -}}

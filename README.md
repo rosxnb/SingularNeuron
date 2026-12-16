@@ -1,16 +1,28 @@
-# Singular Neuron
+# SingularNeuron
 
-Source of [singularneuron.pages.dev](https://singularneuron.pages.dev): books, paper series and a
-glossary on machine learning, language and computer systems. Built with [Hugo](https://gohugo.io)
-(extended, 0.165.0) and deployed to Cloudflare Pages by `.github/workflows/deploy.yml`.
+A website where I publish explanations of ideas in machine learning, language and computer systems,
+written the way I understand them and picture them. I write mainly to learn: putting an idea into my own
+words, examples and figures is how I find out whether I really understand it. The pages stay up in case
+they help someone else along the way.
+
+The site has three kinds of pages:
+
+- **Books** teach a topic in order, chapter by chapter, grouped into parts.
+- **Readings** walk through research papers: one paper on its own, or several papers on the same idea,
+  opened by a synthesis of what they share and what each one added.
+- **Glossary** entries each explain one small concept. Chapters and readings link to them, and pointing at
+  a linked term shows its definition without leaving the page.
+
+The site is built with [Hugo](https://gohugo.io) and hosted on Cloudflare Pages.
 
 ## Layout
 
 ```
 content/books/<book>/_index.md               a book; `parts` names and describes its parts
 content/books/<book>/<chapter>/index.md      a chapter, with its images and files beside it
-content/series/<series>/_index.md            a series; its text is the synthesis of the papers
-content/series/<series>/<paper>/index.md     one paper walkthrough, with a [paper] block
+content/readings/<paper>/index.md            a reading of one paper, with a [paper] block
+content/readings/<set>/_index.md             a reading of several papers; its text is their synthesis
+content/readings/<set>/<paper>/index.md      one paper of that reading
 content/glossary/<term>/index.md             one concept; the folder name is the term's key
 archive/                                     unpublished drafts kept for reference
 themes/rb/                                   layouts, styles and scripts
@@ -18,20 +30,86 @@ themes/rb/                                   layouts, styles and scripts
 
 ## Writing
 
+### New pages
+
 ```sh
-hugo new --kind chapter  books/nlp/attention
-hugo new --kind paper    series/artificial-neuron/hebb-1949
-hugo new --kind glossary glossary/softmax
 hugo new --kind book     books/probability
-hugo new --kind series   series/bleu
+hugo new --kind chapter  books/nlp/attention
+hugo new --kind paper    readings/attention-2017               # one paper on its own
+hugo new --kind reading  readings/bleu                         # several papers, with a synthesis
+hugo new --kind paper    readings/artificial-neuron/hebb-1949  # one paper of that set
+hugo new --kind glossary glossary/softmax
 ```
 
-- Link a glossary term with `[softmax](g:softmax)`; readers see its definition on hover.
-- Link another page relatively, e.g. `[MLP](../mlp/)`, and files in the bundle by name.
-- Math: `$…$` inline and `$$…$$` display, rendered to HTML at build time.
+Every page is a folder: its images, code files and other files go beside its `index.md`.
+
+### Front matter
+
+| Field | On | What it does |
+|---|---|---|
+| `title`, `description` | all | The title, and the line under it (also shown on cards and in link previews). |
+| `draft = true` | all | Kept off the live site; shown by `hugo server -D` and on branch previews. |
+| `weight` | books, chapters, readings | Order on the shelf or in the book. Leave gaps (10, 20, 30). |
+| `parts` | book | Order of its parts: `["Foundations", "Models"]`, or `[{ name = "…", description = "…" }]`. |
+| `part` | chapter | The part it belongs to, by name. |
+| `[paper]` | paper | `title`, `authors`, `year`, `venue`, `url`, `pdf`, `code`; `role` is the one-line tag on cards and the timeline; `tldr` shows in the paper card. Papers in a set are ordered by year. |
+| `summary` | glossary | One or two sentences for the hover card and the glossary index; math allowed. |
+| `aka`, `domain`, `related` | glossary | Other names (matched by the glossary's Find box), `math` / `ml` / `nlp` / `systems`, and related entries by folder name. |
+
+A reading's `_index.md` text is its synthesis: the idea its papers share and what each one added.
+
+### Markdown
+
+- **Headings** start at `##`; the title is the only `#`. `##` to `####` make "On this page"; in a book
+  without parts, a chapter's `##` headings are also listed on the book's page. Give a heading a fixed
+  anchor with `## Title {#my-id}`.
+- **Links**:
+  - `[softmax](g:softmax)`: a glossary term; readers see its card on hover.
+  - `[MLP](../mlp/)`: another page, relative to this one, or from the root, as in `/books/nlp/`.
+  - `[the code](BinaryTree.cpp)`: a file in this page's folder.
+  - `[above](#my-id)`: a heading on this page.
+  - `[paper](https://…)`: external, left as written.
+- **Math**: `$…$` inline; display math in a fenced block that starts with ` ```math `. Both are rendered
+  at build time. A `$$…$$` block is a build error.
+- **Code**: a fenced block with its language, e.g. ` ```python `. It gets a language label and a copy
+  button. Options go after the language: ` ```cpp {linenos=table, hl_lines=[2, "5-7"], linenostart=10} `.
+- **Diagrams**: a fenced block that starts with ` ```mermaid `.
+- **Images**: `![What it shows](figure.png)` for a file beside the page. Use `fig` (below) for a
+  caption or a smaller size.
+- **Also**: tables, footnotes (`text[^1]` … `[^1]: note`), task lists (`- [ ] item`),
+  `~~strikethrough~~`, and raw HTML such as an inline `<svg>`.
+
+### Shortcodes
+
+```text
+{{< callout type="tip" title="Optional title" >}}
+A highlighted aside in Markdown. type: note (default), tip, warning or danger.
+{{< /callout >}}
+
+{{< fold summary="Why does this hold?" >}}
+A detail the reader can skip, collapsed under that line. Add open="true" to start it open.
+Folds may sit inside list items.
+{{< /fold >}}
+
+{{< fig src="figure.png" alt="What it shows" caption="Caption, *Markdown* allowed" class="fig--medium" >}}
+class: fig--small (400px), fig--medium (600px) or fig--full. alt, caption and class are optional.
+
+{{< context "/books/nlp/transformer" >}}
+In a glossary entry: what the term means in one chapter or paper, as opposed to in general.
+It shows under "In context" on the entry, headed by that page, and in the term's hover card
+only on that page.
+{{< /context >}}
+```
+
+In a glossary entry, write the general meaning as the body, and anything that only holds in one
+chapter or paper in a `context` note for that page. "In context" also lists, without a note, every
+other page that links the term.
+
+### Checks
 
 The build is the check: broken math, a glossary term with no entry on a published page, or a link to
-a page that does not exist stops it with the file and line.
+a page that does not exist stops it with the file and line. On a draft, a missing glossary entry or
+link target is only a warning, so you can write first and add the entry later.
 
 ## Running locally
 

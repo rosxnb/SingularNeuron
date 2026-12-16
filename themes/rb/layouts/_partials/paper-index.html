@@ -1,0 +1,4 @@
+{{- /* A paper's place (1-based) among the papers of its reading. @context {page} @returns {int} */ -}}
+{{- $n := 0 -}}
+{{- range $i, $p := partial "papers.html" .CurrentSection }}{{ if eq $p.RelPermalink $.RelPermalink }}{{ $n = add $i 1 }}{{ end }}{{ end -}}
+{{- return $n -}}

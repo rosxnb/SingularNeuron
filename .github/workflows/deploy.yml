@@ -5,6 +5,9 @@
 # Needs, in the repository settings:
 #   secrets.CLOUDFLARE_API_TOKEN   token with "Cloudflare Pages: Edit"
 #   secrets.CLOUDFLARE_ACCOUNT_ID
+#
+# gh secret set CLOUDFLARE_API_TOKEN --repo rosxnb/SingularNeuron
+# gh secret set CLOUDFLARE_ACCOUNT_ID --repo rosxnb/SingularNeuron
 name: Deploy
 
 on:

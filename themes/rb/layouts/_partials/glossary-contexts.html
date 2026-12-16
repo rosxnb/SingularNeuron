@@ -1,0 +1,19 @@
+{{- /*
+The places a glossary entry is used, for its "In context" section and its hover card: first the pages
+it has a context note for (context.html), in the order they are written, then every other chapter or
+paper that links the term, without a note. Other glossary entries that mention it are left out: links
+between entries are what `related` is for.
+
+@context {page} A glossary entry.
+@returns {slice} of dict: page, body (the note's HTML, or "").
+*/ -}}
+{{- $_ := .Content -}}{{- /* runs the entry's context shortcodes */ -}}
+{{- $notes := .Store.Get "contexts" | default dict -}}
+{{- $list := slice -}}
+{{- range sort $notes "ord" }}{{ $list = $list | append . }}{{ end -}}
+{{- range index (partialCached "glossary-backlinks.html" "all") .File.ContentBaseName | default slice -}}
+  {{- if and (ne .Section "glossary") (not (index $notes .RelPermalink)) -}}
+    {{- $list = $list | append (dict "page" . "body" "") -}}
+  {{- end -}}
+{{- end -}}
+{{- return $list -}}

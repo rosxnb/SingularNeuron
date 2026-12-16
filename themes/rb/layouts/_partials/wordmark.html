@@ -1,0 +1,2 @@
+{{- /* The site's name as a wordmark: one word, its last part ("Neuron") set apart in a span. */ -}}
+{{- replaceRE `^(.*?)([A-Z][a-z]+)$` "$1<span>$2</span>" site.Title | safeHTML -}}

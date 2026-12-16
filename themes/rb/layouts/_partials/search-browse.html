@@ -1,0 +1,24 @@
+{{- /*
+What the search window lists before anything is typed: every book, reading and glossary entry, as a
+small JSON file published once per build and fetched when the window first opens.
+
+@returns {string} The file's URL.
+*/ -}}
+{{- $books := slice -}}
+{{- range $i, $b := (site.GetPage "/books").Sections.ByWeight -}}
+  {{- $n := len .RegularPages -}}
+  {{- $books = $books | append (dict "t" .Title "u" .RelPermalink "m" (printf "%d chapter%s" $n (cond (eq $n 1) "" "s")) "h" (mod $i 4)) -}}
+{{- end -}}
+{{- $readings := slice -}}
+{{- range (site.GetPage "/readings").Pages -}}
+  {{- $years := partial "reading-years.html" . -}}
+  {{- $m := printf "Paper · %s" $years -}}
+  {{- if .IsSection }}{{ $n := len (partial "papers.html" .) }}{{ $m = printf "%d paper%s · %s" $n (cond (eq $n 1) "" "s") $years }}{{ end -}}
+  {{- $readings = $readings | append (dict "t" .LinkTitle "u" .RelPermalink "m" $m) -}}
+{{- end -}}
+{{- $terms := slice -}}
+{{- range sort (site.GetPage "/glossary").RegularPages "Title" -}}
+  {{- $terms = $terms | append (dict "t" .Title "u" .RelPermalink "m" (delimit (.Params.domain | default slice) " · ")) -}}
+{{- end -}}
+{{- $json := dict "books" $books "readings" $readings "glossary" $terms | jsonify -}}
+{{- return (resources.FromString "search/browse.json" $json | fingerprint).RelPermalink -}}

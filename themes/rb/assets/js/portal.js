@@ -86,6 +86,11 @@
 
   function escapeHTML(t) { return t.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
+  // A card carries the entry's context notes, one per page; only the note for this page shows.
+  function here(root) {
+    root.querySelectorAll('[data-for]').forEach(function (el) { el.hidden = el.dataset.for !== location.pathname; });
+  }
+
   // Put a card's content in the box, with a Back link when it replaced another card.
   function fill(url) {
     return fetchCard(url).then(function (html) {
@@ -94,6 +99,7 @@
           escapeHTML(stack[stack.length - 1].title) + '</button>'
         : '';
       card.innerHTML = back + html;
+      here(card);
       card.dataset.url = url;
       card.scrollTop = 0;
     });
@@ -119,7 +125,7 @@
       if (link !== target || card.hidden) stack = [];
       link = target;
       anchor = { x: x, y: y };
-      if (card.dataset.url !== url || stack.length) { stack = []; card.innerHTML = html; card.dataset.url = url; }
+      if (card.dataset.url !== url || stack.length) { stack = []; card.innerHTML = html; here(card); card.dataset.url = url; }
       card.hidden = false;
       place(target, x, y);
       target.classList.add('is-peeked');

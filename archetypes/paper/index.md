@@ -12,7 +12,7 @@ weight = 100
   url = ""
   pdf = ""
   code = ""
-  # One line for the series timeline, e.g. "Introduces BLEU".
+  # One line for the timeline and cards, e.g. "Introduces BLEU".
   role = ""
   # Optional one-paragraph TL;DR shown in the paper card.
   tldr = ""

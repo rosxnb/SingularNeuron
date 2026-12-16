@@ -13,6 +13,6 @@ domain = ["math"]
 
 The story of $e$ begins with the revolutionary work of John Napier (1550 - 1617) who invented the logarithms.
 
-$$
+```math
 \frac{d}{dx} e^x = e^x
-$$
+```

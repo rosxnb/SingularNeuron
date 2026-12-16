@@ -1,0 +1,16 @@
+{{- /*
+A reading's years: "1943" for one paper, "2002–2020" for a set whose papers span years.
+
+@context {page} A page directly under /readings/.
+@returns {string}
+*/ -}}
+{{- $out := "" -}}
+{{- if .IsSection -}}
+  {{- with partial "papers.html" . -}}
+    {{- $y0 := (index . 0).Params.paper.year | default 0 -}}{{- $y1 := (index . (sub (len .) 1)).Params.paper.year | default 0 -}}
+    {{- with $y0 }}{{ $out = print . }}{{ if and $y1 (ne $y1 $y0) }}{{ $out = printf "%v–%v" $y0 $y1 }}{{ end }}{{ end -}}
+  {{- end -}}
+{{- else -}}
+  {{- with .Params.paper.year }}{{ $out = print . }}{{ end -}}
+{{- end -}}
+{{- return $out -}}

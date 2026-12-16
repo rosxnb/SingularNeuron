@@ -1,13 +1,15 @@
 {{ define "main" }}
 {{- if .Parent.IsHome -}}
 {{- /* /books/ */ -}}
-<div class="layout layout--full">
+{{- $books := .Sections.ByWeight }}
+<div class="layout layout--index">
   <main class="main-content hub">
     <header class="hub__hero">
       <h1 class="hub__title">{{ .Title }}</h1>
       {{ with .Description }}<p class="hub__lead">{{ . }}</p>{{ end }}
     </header>
-    {{ partial "book-cards.html" .Sections.ByWeight }}
+    {{ partial "shelf.html" (dict "items" (partial "book-items.html" $books) "n" (len $books) "rows" 2 "kind" "books" "label" "Books"
+         "aside" (partial "shelf-index.html" (dict "pages" $books "kind" "books" "label" "All books"))) }}
   </main>
 </div>
 {{- else -}}
@@ -31,34 +33,101 @@
     </header>
     {{ with .Content }}<div class="prose hub__intro">{{ . }}</div>{{ end }}
 
-    {{- if $named }}
-    <h2 class="hub__h">Parts</h2>
-    <div class="cards">
-      {{- range $groups }}
-      <section class="card card--part">
-        <div class="card__eyebrow">{{ if .name }}Part {{ .partNumber }}{{ else }}Before the parts{{ end }}</div>
-        <h3 class="card__title">{{ .name | default "Introduction" }}</h3>
-        {{ with .description }}<p class="card__desc">{{ . }}</p>{{ end }}
-        <ol class="card__links">
-          {{- range .rows }}
-          <li><a href="{{ .page.RelPermalink }}"><span class="card__num">{{ .n }}</span><span class="card__link-title">{{ .page.LinkTitle }}{{ if .page.Draft }} <span class="badge">draft</span>{{ end }}</span><span class="card__time">{{ .page.ReadingTime }} min</span></a></li>
-          {{- end }}
-        </ol>
+    {{- /* The book's contents as spines on a shelf: one per part, or one per chapter when the book
+         has no parts. One stands open; hovering, focusing or clicking another opens it instead.
+         Without JavaScript, and in narrow spaces, they stack as an accordion (all open without JS). */}}
+    {{- $count := cond (gt (len $named) 0) (len $groups) (len $chapters) }}
+    <div class="contents-head">
+      <h2 class="hub__h">{{ if $named }}Parts{{ else }}Chapters{{ end }}</h2>
+      {{- /* Two ways to see the same contents; the choice is remembered (assets/js/main.js). */}}
+      <div class="viewswitch" role="group" aria-label="Show the contents as">
+        <button type="button" data-book-view-set="spines" aria-pressed="true">
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 2.5v11M6.5 2.5v11M10 3.2l3 10"/></svg>Spines
+        </button>
+        <button type="button" data-book-view-set="route" aria-pressed="false">
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 2.5v11"/><circle cx="4" cy="4" r="1.6"/><circle cx="4" cy="12" r="1.6"/><path d="M8 4h5.5M8 12h5.5"/></svg>Route map
+        </button>
+      </div>
+    </div>
+    <div class="spines-wrap book-view book-view--spines">
+    <div class="spines" data-spines style="--others: {{ sub $count 1 }}; --div: {{ math.Max 1 (sub $count 1) }}">
+      {{- if $named }}
+      {{- range $gi, $g := $groups }}
+      {{- $mins := 0 }}{{ range .rows }}{{ $mins = add $mins .page.ReadingTime }}{{ end }}
+      {{- $num := cond (gt .partNumber 0) (partial "roman.html" .partNumber) "" }}
+      {{- $name := .name | default "Introduction" }}
+      <section class="spine{{ if eq $gi 0 }} is-open{{ end }}" style="--hue: var(--hue-{{ mod $gi 4 }})">
+        <button class="spine__edge" type="button" aria-expanded="{{ eq $gi 0 }}" aria-controls="part-{{ add $gi 1 }}">
+          <span class="spine__num">{{ $num }}</span><span class="spine__name">{{ $name }}</span>
+        </button>
+        <div class="spine__page" id="part-{{ add $gi 1 }}">
+          <div class="spine__label">{{ with $num }}Part {{ . }} · {{ end }}{{ len .rows }} chapter{{ if ne (len .rows) 1 }}s{{ end }} · {{ $mins }} min</div>
+          <h3 class="spine__title">{{ $name }}</h3>
+          {{ with .description }}<p class="spine__desc">{{ . }}</p>{{ end }}
+          <ol class="spine__list">
+            {{- range .rows }}
+            <li><a href="{{ .page.RelPermalink }}"><span class="spine__n">{{ .n }}</span><span class="spine__t">{{ .page.LinkTitle }}{{ if .page.Draft }} <span class="badge">draft</span>{{ end }}</span><span class="spine__time">{{ .page.ReadingTime }} min</span></a></li>
+            {{- end }}
+          </ol>
+        </div>
       </section>
       {{- end }}
-    </div>
-    {{- else }}
-    <h2 class="hub__h">Chapters</h2>
-    <div class="cards">
+      {{- else }}
       {{- range $i, $c := $chapters }}
-      <a class="card card--link" href="{{ $c.RelPermalink }}">
-        <div class="card__eyebrow">Chapter {{ add $i 1 }} · {{ $c.ReadingTime }} min{{ if $c.Draft }} · draft{{ end }}</div>
-        <h3 class="card__title">{{ $c.LinkTitle }}</h3>
-        {{ with $c.Description }}<p class="card__desc">{{ . }}</p>{{ end }}
-      </a>
+      {{- /* The chapter's sections (its h2 headings), whatever level the heading tree starts at. */}}
+      {{- $h2 := slice }}
+      {{- range $c.Fragments.Headings }}{{ if eq .Level 2 }}{{ $h2 = $h2 | append . }}{{ else }}{{ range .Headings }}{{ if eq .Level 2 }}{{ $h2 = $h2 | append . }}{{ end }}{{ end }}{{ end }}{{ end }}
+      <section class="spine{{ if eq $i 0 }} is-open{{ end }}" style="--hue: var(--hue-{{ mod $i 4 }})">
+        <button class="spine__edge" type="button" aria-expanded="{{ eq $i 0 }}" aria-controls="chapter-{{ add $i 1 }}">
+          <span class="spine__num">{{ add $i 1 }}</span><span class="spine__name">{{ $c.LinkTitle }}</span>
+        </button>
+        <div class="spine__page" id="chapter-{{ add $i 1 }}">
+          <div class="spine__label">Chapter {{ add $i 1 }} · {{ $c.ReadingTime }} min{{ if $c.Draft }} · draft{{ end }}</div>
+          <h3 class="spine__title"><a href="{{ $c.RelPermalink }}">{{ $c.LinkTitle }}</a></h3>
+          {{ with $c.Description }}{{ if ne . $c.LinkTitle }}<p class="spine__desc">{{ . }}</p>{{ end }}{{ end }}
+          {{- with $h2 }}
+          <ol class="spine__list spine__list--sections" aria-label="Sections">
+            {{- range first 6 . }}
+            <li><a href="{{ $c.RelPermalink }}#{{ .ID }}"><span class="spine__t">{{ .Title | safeHTML }}</span></a></li>
+            {{- end }}
+            {{- if gt (len .) 6 }}<li class="spine__more">and {{ sub (len .) 6 }} more</li>{{ end }}
+          </ol>
+          {{- end }}
+          <a class="spine__go" href="{{ $c.RelPermalink }}">Read the chapter<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        </div>
+      </section>
+      {{- end }}
       {{- end }}
     </div>
-    {{- end }}
+    </div>
+
+    {{- /* The same contents as a route map: each part a coloured line, each chapter a stop. */}}
+    <div class="book-view book-view--route">
+      <ol class="route" data-reveal>
+        {{- range $gi, $g := $groups }}
+        <li class="route__line" style="--hue: var(--hue-{{ mod $gi 4 }}); --d: {{ mul $gi 250 }}ms">
+          {{- if .name }}
+          <div class="route__head">
+            <div class="route__label"><span>Part {{ partial "roman.html" .partNumber }}</span>{{ .name }}</div>
+            {{ with .description }}<p class="route__part-desc">{{ . }}</p>{{ end }}
+          </div>
+          {{- end }}
+          <ol class="route__stops">
+            {{- range $ri, $r := .rows }}
+            <li class="route__stop{{ if .page.Draft }} is-draft{{ end }}" style="--i: {{ $ri }}">
+              <a href="{{ .page.RelPermalink }}">
+                <span class="route__dot" aria-hidden="true"></span>
+                <span class="route__meta">Chapter {{ .n }} · {{ .page.ReadingTime }} min{{ if .page.Draft }} · draft{{ end }}</span>
+                <span class="route__title">{{ .page.LinkTitle }}</span>
+                {{ with .page.Description }}{{ if ne . $r.page.LinkTitle }}<span class="route__desc">{{ . }}</span>{{ end }}{{ end }}
+              </a>
+            </li>
+            {{- end }}
+          </ol>
+        </li>
+        {{- end }}
+      </ol>
+    </div>
 
     {{- $terms := slice -}}
     {{- range $chapters }}{{ range partial "glossary-terms-used.html" . }}{{ if not (in $terms .) }}{{ $terms = $terms | append . }}{{ end }}{{ end }}{{ end -}}

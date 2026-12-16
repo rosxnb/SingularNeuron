@@ -1,6 +1,6 @@
-{{- /* main.js on every page (blocking: it sets the theme before first paint); portal.js, deferred,
-       only on pages that show glossary previews. */ -}}
-{{- $scripts := slice "js/main.js" -}}
+{{- /* main.js on every page (blocking: it sets the theme before first paint); search.js, deferred,
+       on every page; portal.js, deferred, only on pages that show glossary previews. */ -}}
+{{- $scripts := slice "js/main.js" "js/search.js" -}}
 {{- if partial "has-previews.html" . }}{{ $scripts = $scripts | append "js/portal.js" }}{{ end -}}
 {{- range $name := $scripts }}
   {{- with resources.Get $name }}

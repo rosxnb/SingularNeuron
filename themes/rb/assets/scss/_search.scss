@@ -28,153 +28,193 @@
   background-color: var(--bg-secondary);
 }
 
-#search {
-  width: 100% !important;
-}
-
-// ─── Overlay backdrop ──────────────────────────────────────────────────────────
+// ─── The search window (search.js) ─────────────────────────────────────────────
 .search-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
   z-index: $z-search;
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding-top: 10vh;
+  padding: 11vh $space-4 $space-4;
+  background: rgba(0, 0, 0, .32);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
   opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease;
-
-  &.is-open {
-    opacity: 1;
-    pointer-events: all;
-  }
+  visibility: hidden;
+  transition: opacity .16s ease, visibility 0s linear .16s;
+  &.is-open { opacity: 1; visibility: visible; transition: opacity .16s ease; }
+  @media (max-width: $bp-md) { padding: 0; }
 }
 
-// ─── Modal box ─────────────────────────────────────────────────────────────────
-.search-modal {
-  width: 100%;
-  max-width: 780px;
-  margin: 0 $space-4;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: $radius-xl;
-  box-shadow: var(--shadow-md);
-  overflow: hidden;
-  transform: translateY(-8px);
-  transition: transform 0.15s ease;
-
-  .search-overlay.is-open & {
-    transform: translateY(0);
-  }
-}
-
-.search-modal__header {
+.spot {
+  --spot-hue: var(--text);
   display: flex;
-  align-items: center;
-  gap: $space-2;
-  padding: $space-2;
-}
-
-.search-modal__close {
-  flex-shrink: 0;
-  background: none;
+  flex-direction: column;
+  width: min(700px, 100%);
+  max-height: min(78vh, 700px);
+  overflow: hidden;
+  font-family: $font-sans;
+  background: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
   border: 1px solid var(--border);
-  border-radius: $radius-sm;
-  color: var(--text-tertiary);
-  cursor: pointer;
-  padding: 2px $space-2;
-  font-size: $font-size-xs;
-  font-family: $font-mono;
-
-  &:hover {
-    background-color: var(--bg-secondary);
-    color: var(--text);
-  }
+  border-radius: 16px;
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .45), 0 0 0 .5px rgba(0, 0, 0, .06);
+  transform: translateY(-6px) scale(.99);
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1);
+  .search-overlay.is-open & { transform: none; }
+  @media (max-width: $bp-md) { max-height: 100dvh; height: 100dvh; border-radius: 0; border: 0; }
 }
 
-// ─── Pagefind UI overrides ─────────────────────────────────────────────────────
-// Force Pagefind's UI to match our theme
-.search-overlay {
-  --pagefind-ui-scale: 0.9;
-  --pagefind-ui-primary: var(--accent);
-  --pagefind-ui-text: var(--text);
-  --pagefind-ui-background: var(--bg-elevated);
-  --pagefind-ui-border: var(--border);
-  --pagefind-ui-tag: var(--bg-tertiary);
-  --pagefind-ui-border-width: 1px;
-  --pagefind-ui-border-radius: 8px;
-  --pagefind-ui-font: system-ui, sans-serif;
+.spot__bar { display: flex; align-items: center; gap: 12px; padding: 16px 18px 12px; }
+.spot__lens { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--text-tertiary); stroke-width: 2; stroke-linecap: round; }
+.spot__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--text);
+  background: none;
+  border: 0;
+  outline: none;
+  &::placeholder { color: var(--text-tertiary); }
+}
+.spot__esc, .spot__foot kbd {
+  font-family: $font-mono;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--text-tertiary);
+  padding: 3px 6px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
 
-  // Remove Pagefind's outer container padding
-  .pagefind-ui {
-    width: 100%;
-  }
-
-  // Make the input look native to our theme
-  .pagefind-ui__search-input {
-    background: var(--bg-elevated) !important;
-    color: var(--text) !important;
-    border-color: transparent !important;
-    border-radius: 0 !important;
-    font-size: 16px !important;
-    padding: $space-3 $space-4 !important;
-    padding-left: 52px !important;
-
-    &:focus {
-      outline: none !important;
-      box-shadow: none !important;
+// The categories, one row like Spotlight's.
+.spot__cats {
+  display: flex;
+  gap: 6px;
+  padding: 0 14px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--border-light);
+  button {
+    --hue: var(--text);
+    display: inline-flex;
+    flex: 1 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 6px 12px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 550;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color .15s, color .15s, border-color .15s;
+    &:hover { color: var(--text); background: var(--bg-tertiary); }
+    &[aria-pressed="true"] {
+      color: var(--hue);
+      background: color-mix(in srgb, var(--hue) 12%, var(--bg-elevated));
+      border-color: color-mix(in srgb, var(--hue) 35%, transparent);
     }
+    &.is-empty:not([aria-pressed="true"]) { opacity: .55; }
+    i { width: 7px; height: 7px; border-radius: 50%; background: var(--hue); }
   }
+  [data-cat="books"] { --hue: var(--accent); }
+  [data-cat="readings"] { --hue: var(--paper); }
+  [data-cat="glossary"] { --hue: var(--term); }
+}
+.spot__n { font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; opacity: .7; &:empty { display: none; } }
 
-  .pagefind-ui__message {
-    color: var(--text-tertiary) !important;
-    font-size: $font-size-xs !important;
-    padding: $space-2 $space-5 !important;
-    border-bottom: 1px solid var(--border-light) !important;
+.spot__list { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 8px 10px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.spot__group + .spot__group { margin-top: 4px; }
+.spot__gh {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 10px 10px 4px;
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.spot__more {
+  padding: 0;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 550;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  &:hover { text-decoration: underline; }
+}
+.spot__hit {
+  --hue: var(--accent);
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  color: var(--text);
+  border-radius: 9px;
+  scroll-margin: 8px;
+  &:hover { text-decoration: none; }
+  &.is-active { background: color-mix(in srgb, var(--hue) 11%, transparent); }
+  &.is-active .spot__title { color: var(--hue); }
+}
+.spot__hit--readings { --hue: var(--paper); }
+.spot__hit--glossary { --hue: var(--term); }
+.spot__glyph {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: var(--hue);
+  background: color-mix(in srgb, var(--hue) 12%, var(--bg-elevated));
+  border-radius: 8px;
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+  text { fill: currentColor; stroke: none; font-family: $font-serif; font-size: 12px; font-weight: 700; }
+}
+.spot__body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.spot__line { display: flex; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; }
+.spot__title { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-family: $font-serif; font-size: 16px; font-weight: 600; transition: color .12s; }
+.spot__sep { color: var(--text-tertiary); }
+.spot__sub { overflow: hidden; text-overflow: ellipsis; font-size: 14px; color: var(--text-secondary); }
+.spot__ex {
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  mark { color: var(--text); background: color-mix(in srgb, var(--amber) 26%, transparent); border-radius: 2px; padding: 0 1px; }
+}
+.spot__where { max-width: 190px; overflow: hidden; font-size: 12.5px; color: var(--text-tertiary); text-align: right; white-space: nowrap; text-overflow: ellipsis; @media (max-width: $bp-sm) { display: none; } }
+.spot__msg { margin: 0; padding: 30px 16px 8px; font-size: 14.5px; color: var(--text-tertiary); text-align: center; }
+.spot__alt { display: flex; justify-content: center; gap: 16px; margin: 0; padding: 4px 16px 20px; }
 
-    // Color just the count number
-    strong {
-      color: var(--accent) !important;
-    }
-  }
+.spot__foot {
+  display: flex;
+  gap: 18px;
+  padding: 9px 18px;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  border-top: 1px solid var(--border-light);
+  span { display: inline-flex; align-items: center; gap: 4px; }
+  @media (max-width: $bp-md) { display: none; }
+}
 
-  .pagefind-ui__search-clear {
-    color: var(--text-tertiary) !important;
-    display: none !important;
-  }
-
-  // Results area
-  .pagefind-ui__results-area {
-    margin: $space-1 !important;
-    padding: $space-2 !important;
-    max-height: 60vh;
-    overflow-y: auto;
-    width: 100% !important;
-  }
-
-  .pagefind-ui__result {
-    border-top: 1px solid var(--border-light) !important;
-    padding: $space-4 $space-5 $space-4 $space-5 !important;
-  }
-
-  .pagefind-ui__result-title {
-    font-size: $font-size-sm !important;
-    font-weight: 600 !important;
-  }
-
-  .pagefind-ui__result-excerpt {
-    font-size: $font-size-xs !important;
-    color: var(--text-secondary) !important;
-  }
-
-  mark {
-    background-color: var(--accent-muted) !important;
-    color: var(--accent) !important;
-    border-radius: 2px;
-    padding: 0 2px;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .search-overlay, .spot, .spot__cats button { transition: none; }
 }

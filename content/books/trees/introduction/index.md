@@ -6,7 +6,7 @@ weight = 10
 +++
 
 
-# Tree Terminologies
+## Tree Terminologies
 
 ```mermaid
 graph TD

@@ -54,7 +54,7 @@ cat   | 1  | `[ 0.9, 0.4, −0.2, 0.5]`
 sat   | 2  | `[−0.4, 0.8, 0.1, 0.6]`    
 
 
-$$
+```math
 X = \begin{bmatrix} \text{---}\ x_1\ \text{---} \\
                     \text{---}\ x_2\ \text{---} \\
                     \text{---}\ x_3\ \text{---}
@@ -64,7 +64,7 @@ X = \begin{bmatrix} \text{---}\ x_1\ \text{---} \\
                     -0.4 & 0.8 & 0.1 & 0.6
     \end{bmatrix}
 \in \mathbb{R}^{n \times d_{\text{model}}} = \mathbb{R}^{3 \times 4}.
-$$
+```
 
 Tokens are **rows**. Projections multiply on the right, $Q = XW_Q$, so a weight matrix has shape
 (input width × output width). Projections are explained later.
@@ -90,7 +90,7 @@ each token decides, based on content, which other tokens to draw information fro
 Give token $i$ a new vector that is a [weighted average](g:convex-combination) of all token vectors with weights representing
 how similar each is to $x_i$.
 
-$$
+```math
 y_i = \sum_{j=1}^{n} w_{ij} \, x_j,
 \qquad
 w_{ij} = \frac{e^{x_i \cdot x_j}}{\sum_{j'} e^{x_i \cdot x_{j'}}}
@@ -98,7 +98,7 @@ w_{ij} = \frac{e^{x_i \cdot x_j}}{\sum_{j'} e^{x_i \cdot x_{j'}}}
 \Longleftrightarrow
 \qquad
 Y = \text{softmax}(XX^\top) \,X
-$$
+```
 
 This is a simple (parameter-free) form of attention, and each $y_i$ now mixes in context.\
 It has problems though:
@@ -116,13 +116,13 @@ It has problems though:
 
 Let every token produce three vectors through the learned matrices:
 
-$$
+```math
 \underbrace{q_i = x_iW_Q}_{\text{query: what am I looking for?}}
 \qquad
 \underbrace{k_j = x_jW_K}_{\text{key: what do I offer for matching?}}
 \qquad
 \underbrace{v_j = x_jW_V}_{\text{value: what do I hand over?}}
-$$
+```
 
 Relevance becomes $q_i \cdot k_j$, and what gets averaged is the values.
 
@@ -134,9 +134,9 @@ $V = XW_V$
 All query key [dot products](g:dot-product) are one [matrix product](g:matrix-product) $QK^\top$ (an $n \times n$ table of scores),
 [softmax](g:softmax) runs along each row, and multiplying by $V$ forms every weighted average at once:
 
-$$
+```math
 \boxed{ \text{Attention}(Q,K,V) = \text{softmax} \left( \frac{QK^\top}{\sqrt{d_k}} \right) V }
-$$
+```
 
 Row $i$ of matrix weight matrix $A_{i, :}$ says how much token $i$ attends to each tokens.
 The matrices $W_Q$, $W_K$, $W_V$ are learned by gradient descent like any other weights: training
@@ -163,12 +163,12 @@ paper by its author. There has been newer methods to encode positional informati
 this method does serve as good starting point for understanding the topic and necessity
 for positional information.
 
-$$
+```math
 \begin{aligned}
 PE(pos, 2i)   &= \sin \left( \frac{pos}{10000^{\frac{2i}{d}}} \right) \\
 PE(pos, 2i+1) &= \cos \left( \frac{pos}{10000^{\frac{2i}{d}}} \right)
 \end{aligned}
-$$
+```
 
 Here,
 
@@ -203,36 +203,36 @@ Here,
 
 Frequency of each pair is given by $\omega_i$, which mathematically is presented as:
 
-$$
+```math
 \begin{aligned}
 \omega_i &= \frac{1}{10000^\frac{2i}{d}} \\
          &= 10000^\frac{-2i}{d} \\
          &= exp \left( \frac{-2i}{d} \ln(10000) \right)
 \end{aligned}
-$$
+```
 
 When $i = 0$, the first pair,
 
-$$
+```math
 \begin{aligned}
 \omega_0 &= 10000^\frac{-2i}{d} \\
          &= 10000^0 \\
          &= 1
 \end{aligned}
-$$
+```
 
 When $i = \frac{d}{2} - 1$, the last pair, the exponent term is
 
-$$
+```math
 \begin{aligned}
 \frac{2i}{d} &= \frac{2(\frac{d}{2} - 1)}{d} \\
              &= \frac{d - 2}{d}
 \end{aligned}
-$$
+```
 
 So for the last pair,
 
-$$
+```math
 \begin{aligned}
 \omega_{\frac{d}{2} - 1} &= 10000^{\frac{-2i}{d}} \\
                          &= 10000^{\frac{- d + 2}{d}} \\
@@ -240,7 +240,7 @@ $$
                          &= 10000^{-1} \cdot 10000^\frac{2}{d} \\
                          &\approx 10^{-4} \qquad \text{[as } d \to \infty, \ \tfrac{2}{d} \to 0 \text{]}
 \end{aligned}
-$$
+```
 
 - **High frequency dimensions** (small $i$, left columns): the angle advances about 1
   radian per token, so the value changes a lot between neighbours. These dimensions
