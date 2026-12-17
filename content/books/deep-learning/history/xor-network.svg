@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 550" style="width: 100%; height: auto; max-width: 900px; display: block; margin: 2rem auto; background-color: #f4f4f5; border-radius: 8px;">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 550" style="width: 100%; height: auto; max-width: 900px; display: block; margin: 2rem auto; background-color: var(--bg-secondary); border-radius: 8px;">
   <defs>
     <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-      <polygon points="0 0, 10 3.5, 0 7" fill="#1e293b" />
+      <polygon points="0 0, 10 3.5, 0 7" style="fill: var(--text)" />
     </marker>
     <marker id="red-arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-      <polygon points="0 0, 10 3.5, 0 7" fill="#dc2626" />
+      <polygon points="0 0, 10 3.5, 0 7" style="fill: var(--red)" />
     </marker>
   </defs>
-  <g stroke="#1e293b" stroke-width="2.5" marker-end="url(#arrowhead)">
+  <g stroke-width="2.5" marker-end="url(#arrowhead)" style="stroke: var(--text)">
     <line x1="140" y1="110" x2="355" y2="185"/>
     <line x1="140" y1="120" x2="360" y2="335"/>
     <line x1="140" y1="430" x2="360" y2="215"/>
@@ -16,9 +16,9 @@
     <line x1="455" y1="350" x2="655" y2="290"/>
     <line x1="745" y1="275" x2="795" y2="275"/>
   </g>
-  <g fill="#fde047">
+  <g style="fill: var(--note)">
     <rect x="230" y="100" width="36" height="36" />  <rect x="250" y="220" width="36" height="36" />  <rect x="250" y="295" width="36" height="36" />  <rect x="230" y="405" width="36" height="36" />  <rect x="540" y="180" width="36" height="36" />  <rect x="540" y="320" width="36" height="36" />  </g>
-  <g font-family="serif" font-size="20" fill="#dc2626" text-anchor="middle">
+  <g font-family="serif" font-size="20" text-anchor="middle" style="fill: var(--red)">
     <text x="248" y="125">1</text>
     <text x="268" y="245">-1</text>
     <text x="268" y="320">1</text>
@@ -26,29 +26,29 @@
     <text x="558" y="205">1</text>
     <text x="558" y="345">1</text>
   </g>
-  <g fill="#ffffff" stroke="#1e293b" stroke-width="3">
+  <g stroke-width="3" style="fill: var(--bg-elevated); stroke: var(--text)">
     <circle cx="400" cy="200" r="55"/>
     <circle cx="400" cy="350" r="55"/>
     <circle cx="700" cy="275" r="55"/>
   </g>
-  <g fill="#fde047">
+  <g style="fill: var(--note)">
     <rect x="382" y="182" width="36" height="36" />
     <rect x="378" y="332" width="44" height="36" />
     <rect x="682" y="257" width="36" height="36" />
   </g>
-  <g font-family="serif" font-size="20" fill="#dc2626" text-anchor="middle">
+  <g font-family="serif" font-size="20" text-anchor="middle" style="fill: var(--red)">
     <text x="400" y="207">1</text>
     <text x="400" y="357">-1</text>
     <text x="700" y="282">2</text>
   </g>
-  <g font-family="serif" font-size="28" fill="#1e293b">
+  <g font-family="serif" font-size="28" style="fill: var(--text)">
     <text x="100" y="120">X</text>
     <text x="100" y="450">Y</text>
     <text x="470" y="150">X ∨ Y</text>
     <text x="470" y="420"><tspan text-decoration="overline">X</tspan> ∨ <tspan text-decoration="overline">Y</tspan></text>
     <text x="810" y="283">X ⊕ Y</text>
   </g>
-  <line x1="400" y1="480" x2="400" y2="420" stroke="#dc2626" stroke-width="2.5" marker-end="url(#red-arrow)"/>
-  <rect x="320" y="485" width="160" height="40" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1" rx="4"/>
-  <text x="400" y="512" font-family="sans-serif" font-size="18" fill="#334155" text-anchor="middle">Hidden Layer</text>
+  <line x1="400" y1="480" x2="400" y2="420" stroke-width="2.5" marker-end="url(#red-arrow)" style="stroke: var(--red)"/>
+  <rect x="320" y="485" width="160" height="40" stroke-width="1" rx="4" style="fill: var(--bg-tertiary); stroke: var(--border-strong)"/>
+  <text x="400" y="512" font-family="sans-serif" font-size="18" text-anchor="middle" style="fill: var(--text)">Hidden Layer</text>
 </svg>

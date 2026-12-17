@@ -93,6 +93,11 @@ $z-search: 500;
   --term-muted:      #e5f2ee;
   --paper:           #8a3563;
   --amber:           #95580a;
+  // Two more for drawings (content/…/*.svg), which need more hues than the pages do, and the
+  // yellow of a note stuck on a drawing.
+  --red:             #b3261e;
+  --violet:          #6741b0;
+  --note:            #fde047;
 
   // A run of distinct colours for things in sequence (a book's parts, say).
   --hue-0: var(--accent);
@@ -102,6 +107,7 @@ $z-search: 500;
 
   --border:          #e2ded5;
   --border-light:    #eae7e0;
+  --border-strong:   #cbc6bb;
 
   // The contents rail sits a shade off the page, as on Microsoft Learn; its current page is
   // marked by a grey wash and weight rather than colour.
@@ -172,9 +178,13 @@ $z-search: 500;
   --term-muted:      #1d3530;
   --paper:           #eaa0c8;
   --amber:           #e0b15a;
+  --red:             #ff8a80;
+  --violet:          #b9a2ee;
+  --note:            #4a3d14;
 
   --border:          #404040;
   --border-light:    #333333;
+  --border-strong:   #575757;
 
   --bg-sidebar:      #292929;
   --sidebar-hover:   #313131;

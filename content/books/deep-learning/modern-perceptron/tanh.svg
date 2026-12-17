@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300" style="width: 100%; height: auto; max-width: 500px; display: block; margin: 1.5rem auto; background-color: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0;">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300" style="width: 100%; height: auto; max-width: 500px; display: block; margin: 1.5rem auto; background-color: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border);">
   <defs>
     <marker id="arrow-tanh" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
-      <path d="M0,0 L0,6 L9,3 z" fill="#64748b" />
+      <path d="M0,0 L0,6 L9,3 z" style="fill: var(--text-tertiary)" />
     </marker>
   </defs>
-  <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4">
+  <g stroke-width="1" stroke-dasharray="4" style="stroke: var(--border)">
     <line x1="50" y1="50" x2="450" y2="50" />
     <line x1="50" y1="100" x2="450" y2="100" />
     <line x1="50" y1="200" x2="450" y2="200" />
@@ -15,18 +15,18 @@
     <line x1="383.3" y1="50" x2="383.3" y2="250" />
     <line x1="450" y1="50" x2="450" y2="250" />
   </g>
-  <line x1="50" y1="150" x2="470" y2="150" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-tanh)" />
-  <line x1="250" y1="270" x2="250" y2="30" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-tanh)" />
-  <polyline points="50,249.6 66.6,249.2 83.3,248.8 100,247.8 116.6,246.4 133.3,244 150,240.6 166.6,234.8 183.3,226.2 200,213.6 216.6,196.2 233.3,174.6 250,150 266.6,125.6 283.3,103.8 300,86.6 316.6,73.8 333.3,65.2 350,59.4 366.6,56 383.3,53.6 400,52.2 416.6,51.4 433.3,50.8 450,50.4" fill="none" stroke="#8b5cf6" stroke-width="3" stroke-linejoin="round" />
-  <text x="50" y="168" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">-3</text>
-  <text x="116.6" y="168" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">-2</text>
-  <text x="183.3" y="168" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">-1</text>
-  <text x="256" y="168" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="start">0</text>
-  <text x="316.6" y="168" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">1</text>
-  <text x="383.3" y="168" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">2</text>
-  <text x="450" y="168" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">3</text>
-  <text x="240" y="254" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="end">-1.0</text>
-  <text x="240" y="204" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="end">-0.5</text>
-  <text x="240" y="104" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="end">0.5</text>
-  <text x="240" y="54" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="end">1.0</text>
+  <line x1="50" y1="150" x2="470" y2="150" stroke-width="2" marker-end="url(#arrow-tanh)" style="stroke: var(--text-tertiary)" />
+  <line x1="250" y1="270" x2="250" y2="30" stroke-width="2" marker-end="url(#arrow-tanh)" style="stroke: var(--text-tertiary)" />
+  <polyline points="50,249.6 66.6,249.2 83.3,248.8 100,247.8 116.6,246.4 133.3,244 150,240.6 166.6,234.8 183.3,226.2 200,213.6 216.6,196.2 233.3,174.6 250,150 266.6,125.6 283.3,103.8 300,86.6 316.6,73.8 333.3,65.2 350,59.4 366.6,56 383.3,53.6 400,52.2 416.6,51.4 433.3,50.8 450,50.4" fill="none" stroke-width="3" stroke-linejoin="round" style="stroke: var(--violet)" />
+  <text x="50" y="168" font-family="sans-serif" font-size="12" text-anchor="middle" style="fill: var(--text-tertiary)">-3</text>
+  <text x="116.6" y="168" font-family="sans-serif" font-size="12" text-anchor="middle" style="fill: var(--text-tertiary)">-2</text>
+  <text x="183.3" y="168" font-family="sans-serif" font-size="12" text-anchor="middle" style="fill: var(--text-tertiary)">-1</text>
+  <text x="256" y="168" font-family="sans-serif" font-size="12" text-anchor="start" style="fill: var(--text-tertiary)">0</text>
+  <text x="316.6" y="168" font-family="sans-serif" font-size="12" text-anchor="middle" style="fill: var(--text-tertiary)">1</text>
+  <text x="383.3" y="168" font-family="sans-serif" font-size="12" text-anchor="middle" style="fill: var(--text-tertiary)">2</text>
+  <text x="450" y="168" font-family="sans-serif" font-size="12" text-anchor="middle" style="fill: var(--text-tertiary)">3</text>
+  <text x="240" y="254" font-family="sans-serif" font-size="12" text-anchor="end" style="fill: var(--text-tertiary)">-1.0</text>
+  <text x="240" y="204" font-family="sans-serif" font-size="12" text-anchor="end" style="fill: var(--text-tertiary)">-0.5</text>
+  <text x="240" y="104" font-family="sans-serif" font-size="12" text-anchor="end" style="fill: var(--text-tertiary)">0.5</text>
+  <text x="240" y="54" font-family="sans-serif" font-size="12" text-anchor="end" style="fill: var(--text-tertiary)">1.0</text>
 </svg>

@@ -79,9 +79,16 @@ A reading's `_index.md` text is its synthesis: the idea its papers share and wha
 - **Drawings**: keep the SVG beside the page and write `![What it shows](drawing.svg)`, or `fig` for
   a caption. The build pastes the file into the page instead of linking it as an image, so the note
   stays clean while the drawing behaves as if written inline:
-  - `currentColor` is the text colour, and the theme's colours work in `style`
-    (`style="fill: var(--accent)"`, also `--term`, `--paper`, `--text-secondary`); the drawing then
-    follows the dark theme. Hex colours stay as they are in both themes.
+  - Colour it with the theme's colours, so it follows the dark theme. Put them in `style`, which
+    works in every browser (`var()` inside an attribute such as `fill="…"` does not everywhere):
+    `<path style="stroke: var(--red)" …>`. A hex colour stays as it is in both themes. Text and
+    shapes with no fill take the text colour (`currentColor`).
+    - ink: `--text`, `--text-secondary`, `--text-tertiary` (axes, labels)
+    - lines: `--border` (grid), `--border-strong`
+    - fills: `--bg-elevated` (the card, nodes), `--bg-secondary`, `--bg-tertiary`
+    - hues: `--accent` (blue), `--term` (green), `--paper` (plum), `--amber`, `--red`, `--violet`
+    - pale washes of a hue: `--accent-muted`, `--term-muted`, `--callout-danger` (red)
+    - `--note`: the yellow of a note stuck on the drawing
   - Animations in it run (`<animate>`, CSS).
   - Its ids get a prefix, and references to them follow (`url(#…)`, `href="#…"`, `begin="grow.end"`),
     so two drawings on a page can both have `id="arrow"`. Write ids without hyphens if an animation
