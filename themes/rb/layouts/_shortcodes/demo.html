@@ -1,0 +1,69 @@
+{{- /*
+An interactive demo, kept in two files beside the page (WRITING.md, "Demos"):
+
+  {{< demo "activations" >}}
+  {{< demo name="activations" caption="Drag *z*." >}}
+
+  activations.html   its controls and drawing areas: pasted into a box on the page
+  activations.js     a module whose `export default function (root) {…}` runs the box (root)
+
+The script is built with esbuild, so it can import the shared library in themes/rb/assets/js/demo
+(`import { bind } from 'js/demo/ui'`) and other files beside the page (`import … from './train.js'`). assets/js/demo/run.js, added at the end of the page by
+baseof.html, starts each box. The box is a <form> so that radio buttons group within one copy of a
+demo, and it is left out of the search index.
+
+A missing file, a script without a default export, or a script esbuild cannot build stops the build
+on a published page and warns on a draft.
+*/ -}}
+{{- $name := cond .IsNamedParams (.Get "name") (.Get 0) -}}
+{{- $caption := cond .IsNamedParams (.Get "caption") "" -}}
+{{- $p := .Page -}}
+{{- $problem := "" -}}
+{{- $html := "" -}}
+{{- $src := "" -}}
+{{- if not $name -}}
+  {{- $problem = "demo needs a name: {{< demo \"name\" >}}" -}}
+{{- else -}}
+  {{- $html = $p.Resources.Get (printf "%s.html" $name) -}}
+  {{- $js := $p.Resources.Get (printf "%s.js" $name) -}}
+  {{- if not $html -}}
+    {{- $problem = printf "demo %q: %s.html does not exist beside the page" $name $name -}}
+  {{- else if not $js -}}
+    {{- $problem = printf "demo %q: %s.js does not exist beside the page" $name $name -}}
+  {{- else if not (findRE `export\s+default\s` $js.Content 1) -}}
+    {{- $problem = printf "demo %q: %s.js has no `export default function (root) {…}`" $name $name -}}
+  {{- else -}}
+    {{- $opts := dict
+      "format" "esm"
+      "minify" (not hugo.IsDevelopment)
+      "sourceMap" (cond hugo.IsDevelopment "inline" "")
+      "targetPath" (path.Join (strings.TrimPrefix "/" $p.RelPermalink) (printf "%s.demo.js" $name))
+    -}}
+    {{- /* esbuild runs when the result is first read, so read it here, where an error can be caught
+           and reported like the others. */ -}}
+    {{- /* Built from its copy under assets/content (hugo.toml, [module]) rather than as a page file,
+           so esbuild sees a real folder and `import … from './other.js'` finds the file beside it. */ -}}
+    {{- $out := resources.Get (path.Join "content" $p.File.Dir (printf "%s.js" $name)) | js.Build $opts -}}
+    {{- with try ($out.Content) -}}
+      {{- with .Err -}}
+        {{- $problem = printf "demo %q: %s" $name (replaceRE `^.*?JSBUILD: ` "" (printf "%s" .)) -}}
+      {{- else -}}
+        {{- if not hugo.IsDevelopment }}{{ $out = $out | fingerprint }}{{ end -}}
+        {{- $src = $out.RelPermalink -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- with $problem -}}
+  {{- if $p.Draft }}{{ warnf "%s: %s" $.Position . }}{{ else }}{{ errorf "%s: %s" $.Position . }}{{ end -}}
+  <p class="demo__error">{{ . }}</p>
+{{- else -}}
+  {{- $p.Store.Set "hasDemo" true -}}
+  {{- if $caption }}<figure class="demo-figure">{{ end }}
+<form class="demo" data-demo="{{ $name }}" data-demo-src="{{ $src }}" data-pagefind-ignore onsubmit="return false">
+{{ $html.Content | safeHTML }}
+<noscript><p class="demo__error">This demo needs JavaScript.</p></noscript>
+</form>
+  {{- with $caption }}<figcaption>{{ . | markdownify }}</figcaption></figure>{{ end }}
+{{- end -}}

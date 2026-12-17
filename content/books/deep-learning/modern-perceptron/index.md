@@ -44,6 +44,10 @@ While often used interchangeably in casual discussion, there is a strict mathema
 The separation of the affine transformation from the activation step unlocked the true potential of neural networks. By replacing the non-differentiable step function with continuous curves, researchers
 could use calculus (specifically, the chain rule) to update weights. This led to the widespread adoption of backpropagation.
 
+The five functions this section takes apart, side by side. Move $z$, or plot the derivatives, and come back to it as you read:
+
+{{< demo "activations" >}}
+
 ---
 
 ### Sigmoid (Logistic) Function

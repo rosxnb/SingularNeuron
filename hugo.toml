@@ -42,6 +42,11 @@ disableAliases = true
 [outputs]
     home = ["html", "rss", "redirects"]
 
+# Only Markdown files are pages. Anything else in content/ is a file of the page beside it, so a
+# demo's .html (layouts/_shortcodes/demo.html) is its markup rather than a page of its own.
+[contentTypes]
+    [contentTypes.'text/markdown']
+
 [markup]
     [markup.goldmark]
         [markup.goldmark.renderer]
@@ -82,3 +87,33 @@ disableAliases = true
         name = "Glossary"
         url = "/glossary/"
         weight = 3
+
+# The site's own folders, as Hugo mounts them by default (declaring any mount drops the defaults,
+# so all are listed; a folder that doesn't exist is skipped), and content/ a second time as
+# assets/content/, so a demo's script is built from a real folder and can import a file beside
+# it: import { train } from './train.js' (layouts/_shortcodes/demo.html).
+[module]
+    [[module.mounts]]
+        source = "content"
+        target = "content"
+    [[module.mounts]]
+        source = "content"
+        target = "assets/content"
+    [[module.mounts]]
+        source = "assets"
+        target = "assets"
+    [[module.mounts]]
+        source = "layouts"
+        target = "layouts"
+    [[module.mounts]]
+        source = "static"
+        target = "static"
+    [[module.mounts]]
+        source = "data"
+        target = "data"
+    [[module.mounts]]
+        source = "i18n"
+        target = "i18n"
+    [[module.mounts]]
+        source = "archetypes"
+        target = "archetypes"

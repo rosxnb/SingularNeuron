@@ -9,7 +9,7 @@ page can both define <marker id="arrow">.
 
 @context {resource} res  The SVG file, a page resource.
 @context {string}   alt  What it shows, for screen readers; empty marks the drawing decorative.
-@context {string}   key  Unique to this use on the page (the caller's .Position).
+@context {string}   key  Unique to this use: the page file, line and column (the same on every machine).
 */ -}}
 {{- $s := .res.Content -}}
 {{- /* What drawing programs leave around the drawing: the XML prolog, a DOCTYPE, comments. */ -}}

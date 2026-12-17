@@ -6,15 +6,9 @@ A formula KaTeX cannot parse fails the build and names the file and line.
 @context {bool}   display  Display (block) math rather than inline.
 @context {any}    pos      .Position from the calling render hook, for error messages.
 
-Macros are defined here rather than in hugo.toml because Hugo lowercases config keys,
-which would turn \R into \r.
+Macros live in math-macros.html, shared with the formulas demos draw in the browser.
 */ -}}
-{{- $macros := dict
-  `\R` `\mathbb{R}`
-  `\E` `\mathbb{E}`
-  `\argmax` `\operatorname*{arg\,max}`
-  `\argmin` `\operatorname*{arg\,min}`
--}}
+{{- $macros := partial "math-macros.html" . -}}
 {{- $opts := dict "output" "htmlAndMathml" "displayMode" .display "throwOnError" true "macros" $macros -}}
 {{- with try (transform.ToMath .tex $opts) -}}
   {{- with .Err -}}

@@ -1,0 +1,12 @@
+{{- /*
+TeX macros, for the formulas rendered at build time (math.html) and those a demo renders in the
+browser (assets/js/demo/tex.js reads them from the demo runner's script tag, baseof.html).
+
+Defined here rather than in hugo.toml because Hugo lowercases config keys, which would turn \R into \r.
+*/ -}}
+{{- return dict
+  `\R` `\mathbb{R}`
+  `\E` `\mathbb{E}`
+  `\argmax` `\operatorname*{arg\,max}`
+  `\argmin` `\operatorname*{arg\,min}`
+-}}

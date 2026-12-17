@@ -10,4 +10,4 @@ weight = 100
 
 Glossary terms: [softmax](g:softmax). Figures: put the image beside this file, then
 ![What it shows](figure.png), or the fig shortcode for a caption.
-Math: $inline$, and display math in a ```math block. Everything else: README.md, "Writing".
+Math: $inline$, and display math in a ```math block. Everything else: WRITING.md.

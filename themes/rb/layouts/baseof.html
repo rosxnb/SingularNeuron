@@ -41,6 +41,16 @@
     </div>
 
 
+    {{/* Demos ({{< demo >}}, layouts/_shortcodes/demo.html): the runner that starts them. A demo
+         that shows live formulas loads KaTeX's script from data-katex (assets/js/demo/tex.js); its
+         ?v= is the version of static/katex, so a newer KaTeX is fetched afresh. */}}
+    {{ if .Store.Get "hasDemo" }}
+      {{- with resources.Get "js/demo/run.js" | js.Build (dict "format" "esm" "minify" (not hugo.IsDevelopment) "targetPath" "js/demo/run.js") }}
+        {{- $run := cond hugo.IsDevelopment . (. | fingerprint) }}
+    <script type="module" src="{{ $run.RelPermalink }}" data-katex="{{ "katex/katex.min.js" | relURL }}?v=0.16.47" data-tex-macros="{{ partial "math-macros.html" . | jsonify }}"></script>
+      {{- end }}
+    {{ end }}
+
     {{/* Mermaid */}}
     {{ if .Store.Get "hasMermaid" }}
     <script type="module">

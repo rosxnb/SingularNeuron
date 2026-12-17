@@ -21,7 +21,7 @@ An .svg file is pasted into the page at build time (_partials/svg.html), not sho
 
 <figure{{ with $class }} class="{{ . }}"{{ end }}>
   {{- if and $res (eq (path.Ext $res.Name | lower) ".svg") }}
-  {{ partial "svg.html" (dict "res" $res "alt" $alt "key" (printf "%v" .Position)) }}
+  {{ partial "svg.html" (dict "res" $res "alt" $alt "key" (printf "%s:%d:%d" .Page.File.Path .Position.LineNumber .Position.ColumnNumber)) }}
   {{- else }}
   <img src="{{ with $res }}{{ .RelPermalink }}{{ else }}{{ $src }}{{ end }}" alt="{{ $alt }}" loading="lazy">
   {{- end }}

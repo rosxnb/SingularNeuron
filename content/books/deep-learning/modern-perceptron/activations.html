@@ -1,0 +1,45 @@
+<p class="demo__title">Five activations, side by side</p>
+<p class="demo__hint">Drag z, choose which curves to plot, and pick one to see it worked out at z.</p>
+
+<div class="demo__controls">
+  <label>z <input type="range" name="z" min="-4" max="4" step="0.05" value="1"> <output data-show="z" data-digits="2"></output></label>
+  <label>Leaky ReLU α <input type="range" name="alpha" min="0" max="0.3" step="0.01" value="0.1"> <output data-show="alpha" data-digits="2"></output></label>
+  <label><input type="checkbox" name="derivative"> derivatives (dashed)</label>
+</div>
+
+<svg viewBox="0 0 560 300" role="img" aria-label="The activation functions plotted from z = −4 to 4, with a dashed line at the chosen z"></svg>
+
+<table>
+  <thead>
+    <tr><th>plot</th><th>work out</th><th class="demo__num">f(z)</th><th class="demo__num">f′(z)</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><input type="checkbox" name="show" value="sigmoid" checked aria-label="Plot sigmoid"></td>
+      <td><label><input type="radio" name="focus" value="sigmoid" checked> <span class="demo__swatch" style="background: var(--accent)"></span> Sigmoid</label></td>
+      <td class="demo__num" data-f="sigmoid"></td><td class="demo__num" data-df="sigmoid"></td>
+    </tr>
+    <tr>
+      <td><input type="checkbox" name="show" value="tanh" checked aria-label="Plot tanh"></td>
+      <td><label><input type="radio" name="focus" value="tanh"> <span class="demo__swatch" style="background: var(--violet)"></span> Tanh</label></td>
+      <td class="demo__num" data-f="tanh"></td><td class="demo__num" data-df="tanh"></td>
+    </tr>
+    <tr>
+      <td><input type="checkbox" name="show" value="relu" checked aria-label="Plot ReLU"></td>
+      <td><label><input type="radio" name="focus" value="relu"> <span class="demo__swatch" style="background: var(--term)"></span> ReLU</label></td>
+      <td class="demo__num" data-f="relu"></td><td class="demo__num" data-df="relu"></td>
+    </tr>
+    <tr>
+      <td><input type="checkbox" name="show" value="leaky" aria-label="Plot Leaky ReLU"></td>
+      <td><label><input type="radio" name="focus" value="leaky"> <span class="demo__swatch" style="background: var(--amber)"></span> Leaky ReLU</label></td>
+      <td class="demo__num" data-f="leaky"></td><td class="demo__num" data-df="leaky"></td>
+    </tr>
+    <tr>
+      <td><input type="checkbox" name="show" value="gelu" aria-label="Plot GELU"></td>
+      <td><label><input type="radio" name="focus" value="gelu"> <span class="demo__swatch" style="background: var(--paper)"></span> GELU</label></td>
+      <td class="demo__num" data-f="gelu"></td><td class="demo__num" data-df="gelu"></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="demo__formula" data-formula></div>
