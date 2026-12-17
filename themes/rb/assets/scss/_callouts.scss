@@ -5,8 +5,10 @@
   border-radius: $radius-md;
   border-left: 4px solid;
   display: grid;
-  grid-template-columns: auto 1fr;
+  // minmax: a wide table or formula inside scrolls in its own box instead of stretching the callout.
+  grid-template-columns: auto minmax(0, 1fr);
   gap: $space-3;
+  @media (max-width: $bp-sm) { padding: $space-3 $space-4; gap: 10px; }
 
   &--note {
     background-color: var(--callout-note);

@@ -39,6 +39,9 @@ $toc-width:       320px;
 $content-max:     900px;    // Microsoft Learn's text column
 $page-max:        1520px;
 $hub-max:         1180px;   // the home and index pages' content box
+// The page's side margin on a phone (≤ $bp-md): 16px on the smallest screens, 20px from 400px up.
+// The header uses it too, so the wordmark lines up with the text.
+$gutter-phone:    clamp(16px, 5vw, 20px);
 
 // ─── Border radius ─────────────────────────────────────────────────────────────
 // A printed book has square corners; 4px keeps cards from looking like buttons.
@@ -124,6 +127,8 @@ $z-search: 500;
 
   --shadow-sm:       0 1px 2px rgba(28,27,25,.06);
   --shadow-md:       0 6px 20px rgba(28,27,25,.10);
+  // The edge of a box that scrolls sideways (a wide formula, table or code block).
+  --scroll-shade:    rgba(28,27,25,.16);
 
   --callout-note:    #eef2fa;
   --callout-note-border:    #1f4fa3;
@@ -193,6 +198,7 @@ $z-search: 500;
 
   --shadow-sm:       0 1px 2px rgba(0,0,0,.4);
   --shadow-md:       0 6px 20px rgba(0,0,0,.45);
+  --scroll-shade:    rgba(255,255,255,.14);
 
   --callout-note:    #1d2a36;
   --callout-note-border:    #75b6e7;

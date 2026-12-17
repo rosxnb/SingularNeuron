@@ -28,6 +28,31 @@
   background-color: var(--bg-secondary);
 }
 
+// The lens (unsized, so 0 wide above $bp-sm) shows only where the button is a bare icon: a phone's
+// header.
+@media (max-width: $bp-sm) {
+  .search-trigger {
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    color: var(--text-secondary);
+    svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    @media (pointer: coarse) { width: 40px; height: 40px; svg { width: 18px; height: 18px; } }
+  }
+  .search-trigger__label, .search-trigger__hint { display: none; }
+}
+
+// A tablet's touch screen: the labelled button, as tall as the icon buttons beside it.
+@media (pointer: coarse) and (min-width: #{$bp-sm + 1px}) {
+  .search-trigger { min-height: 40px; padding: 0 14px; }
+}
+
+// Keyboard shortcuts mean nothing on a touch screen.
+@media (hover: none) {
+  .search-trigger__hint, .home__search kbd { display: none; }
+}
+
 // ─── The search window (search.js) ─────────────────────────────────────────────
 .search-overlay {
   position: fixed;
@@ -81,6 +106,19 @@
   border: 0;
   outline: none;
   &::placeholder { color: var(--text-tertiary); }
+}
+.spot__close {
+  display: none;
+  flex: none;
+  margin: -8px -8px -8px 0;
+  padding: 8px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  cursor: pointer;
 }
 .spot__esc, .spot__foot kbd {
   font-family: $font-mono;
@@ -213,6 +251,35 @@
   border-top: 1px solid var(--border-light);
   span { display: inline-flex; align-items: center; gap: 4px; }
   @media (max-width: $bp-md) { display: none; }
+}
+
+// A phone: the window is the whole screen, opaque (the page behind showed through as smudges),
+// closed with Cancel instead of Esc, with rows tall enough to tap and the categories on one line.
+@media (max-width: $bp-md) {
+  .spot {
+    background: var(--bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+    // Its top sits under the status bar of a phone with a notch, when the page runs edge to edge.
+    padding-top: env(safe-area-inset-top);
+  }
+  .spot__bar { padding: 10px $gutter-phone 10px; }
+  .spot__esc { display: none; }
+  .spot__close { display: block; }
+  .spot__input { font-size: 20px; }
+  .spot__cats {
+    gap: 6px;
+    padding: 0 $gutter-phone 12px;
+    button { padding: 7px 11px; }
+  }
+  .spot__list { padding: 6px 8px calc(16px + env(safe-area-inset-bottom)); }
+  .spot__hit { padding: 10px; }
+}
+// A narrow phone: the four categories fit on one line without their coloured dots.
+@media (max-width: 400px) {
+  .spot__cats { gap: 4px; }
+  .spot__cats button { padding: 7px 9px; i { display: none; } }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -59,6 +59,7 @@
   color: var(--text-secondary);
   margin: 0 0 $space-4;
   max-width: 62ch;
+  @media (max-width: $bp-sm) { font-size: 18px; }
 }
 .article-meta {
   gap: $space-2;
@@ -436,11 +437,15 @@
 .chip--missing { color: var(--text-tertiary) !important; border-style: dashed !important; }
 
 // ─── Hubs: home, /books/, a book's landing page, /readings/, /glossary/ ────────
-.hub { max-width: min(#{$hub-max}, 94vw) !important; }
+.hub {
+  max-width: min(#{$hub-max}, 94vw) !important;
+  @media (max-width: $bp-md) { max-width: none !important; }
+}
 .hub__hero {
   padding: $space-8 0 $space-8;
   margin-bottom: $space-8;
   border-bottom: 1px solid var(--border);
+  @media (max-width: $bp-sm) { padding: $space-2 0 $space-6; margin-bottom: $space-6; }
 }
 .hub__title {
   font-family: $font-serif;
@@ -458,6 +463,7 @@
   color: var(--text-secondary);
   max-width: 62ch;
   margin: $space-4 0 0;
+  @media (max-width: $bp-sm) { margin-top: $space-3; font-size: 18px; }
 }
 .hub__meta { margin-top: $space-4; color: var(--text-tertiary); font-size: $font-size-sm; }
 .hub__intro { max-width: $content-max; margin-bottom: $space-8; }
@@ -620,20 +626,44 @@
   &:hover { color: var(--hue); text-decoration: none; svg { transform: translateX(4px); } }
 }
 
-// Too narrow for a shelf: an accordion, one open at a time.
+// Too narrow for a shelf: an accordion, one open at a time. A spine's flex basis (its closed
+// width) must not become its height once the spines stack, or every part is cut to a 44px strip.
 @container spines (max-width: 640px) {
   .spines { flex-direction: column; min-height: 0; }
-  .spine { flex-direction: column; border-radius: $radius-lg; }
-  .spine__edge { flex-direction: row; width: auto; padding: $space-3 $space-4; }
-  .spine__name { writing-mode: horizontal-tb; transform: none; max-height: none; white-space: normal; text-align: left; }
-  .spine__page { display: none; width: auto; padding: $space-5; transform: none; }
+  .spine { flex: none; flex-direction: column; border-radius: $radius-lg; }
+  .spine__edge {
+    flex-direction: row;
+    align-items: baseline;
+    width: auto;
+    padding: $space-3 $space-4;
+    text-align: left;
+    // A chevron says the strip opens, and turns once it has.
+    &::after {
+      content: "";
+      flex: none;
+      align-self: center;
+      width: 8px;
+      height: 8px;
+      margin-left: auto;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      opacity: .8;
+      transform: translateY(-2px) rotate(45deg);
+      transition: transform .2s;
+    }
+    .is-open > &::after { transform: translateY(2px) rotate(-135deg); }
+  }
+  .spine__num { flex: none; min-width: 1.1em; font-size: 20px; }
+  .spine__name { writing-mode: horizontal-tb; transform: none; max-height: none; white-space: normal; line-height: 1.3; }
+  .spine__page { display: none; width: auto; padding: $space-4 $space-4 $space-5; transform: none; }
   .spine.is-open .spine__page { display: block; }
+  .spine__title { font-size: 23px; }
 }
 // Without JavaScript nothing can open a spine, so all of them stand open, stacked.
 html:not(.js) {
   .spines { flex-direction: column; min-height: 0; }
-  .spine { flex-direction: column; background: var(--bg-elevated); border-radius: $radius-lg; }
-  .spine__edge { flex-direction: row; width: auto; padding: $space-3 $space-4; cursor: default; }
+  .spine { flex: none; flex-direction: column; background: var(--bg-elevated); border-radius: $radius-lg; }
+  .spine__edge { flex-direction: row; width: auto; padding: $space-3 $space-4; cursor: default; &::after { display: none; } }
   .spine__name { writing-mode: horizontal-tb; transform: none; max-height: none; white-space: normal; }
   .spine__page { width: auto; visibility: visible; opacity: 1; transform: none; }
 }
@@ -798,6 +828,8 @@ html:not(.js) {
   cursor: text;
   svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
   kbd { margin-left: auto; font-family: $font-mono; font-size: $font-size-xs; border: 1px solid var(--border); border-radius: $radius-sm; padding: 0 6px; }
+  // One line, cut short on a narrow phone rather than wrapping.
+  .home__search-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   &:hover { border-color: var(--text-tertiary); }
 }
 
@@ -811,7 +843,7 @@ html:not(.js) {
 .tlx { position: relative; margin: $space-2 0 $space-10; }
 .tlx__nav { display: none; justify-content: flex-end; gap: $space-2; margin-bottom: $space-2; }
 .js .tlx__nav { display: flex; }
-.tlx.is-static .tlx__nav { visibility: hidden; }
+.tlx.is-static .tlx__nav { visibility: hidden; @media (max-width: $bp-sm) { display: none; } }
 .tlx__arrow {
   display: grid;
   place-items: center;
@@ -977,9 +1009,50 @@ html:not(.js) {
 
 .glossary-filter { margin-bottom: $space-4; }
 
-// ─── Math ────────────────────────────────────────────────────────────────────
-// Wide display formulas scroll on their own instead of widening the page.
+// ─── Wide things: formulas, code, tables ─────────────────────────────────────
+// Whatever is wider than the column scrolls sideways in its own box instead of widening the page,
+// and a soft shadow at an edge says there is more that way (on a phone nothing else does). The
+// shadows stay where they are; two covers in the box's own colour ride along with the content and
+// hide each shadow once its end is reached.
+@mixin scroll-cue($bg) {
+  background:
+    linear-gradient(to right, #{$bg} 45%, transparent) left center / 36px 100% no-repeat local,
+    linear-gradient(to left, #{$bg} 45%, transparent) right center / 36px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, var(--scroll-shade), transparent) left center / 14px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, var(--scroll-shade), transparent) right center / 14px 100% no-repeat scroll,
+    #{$bg};
+}
+
 .katex-display, .math-block { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+// In a block, the block is the box that scrolls (and carries the shadows), not the formula.
+.math-block { @include scroll-cue(var(--bg-secondary)); }
+.math-block .katex-display { overflow: visible; }
+pre { @include scroll-cue(var(--bg-code)); }
+
+.table-wrap {
+  margin: $space-6 0;
+  overflow-x: auto;
+  @include scroll-cue(var(--sc, var(--bg)));
+  > table { margin: 0; }
+}
+.callout--note    { --sc: var(--callout-note); }
+.callout--tip     { --sc: var(--callout-tip); }
+.callout--warning { --sc: var(--callout-warning); }
+.callout--danger  { --sc: var(--callout-danger); }
+
+// A long word or address breaks rather than running past the edge.
+.prose p, .prose li { overflow-wrap: break-word; }
+
+@media (max-width: $bp-sm) {
+  // Display formulas a size down, so fewer of them need scrolling at all.
+  .math-block .katex-display > .katex { font-size: 1.1em; }
+  .math-block { padding: 2px $space-4; }
+  pre { padding: $space-4; font-size: 13.5px; }
+  // Narrower cells, so more tables fit without scrolling.
+  .prose th, .prose td { padding: $space-2 10px; }
+  .prose th:first-child, .prose td:first-child { padding-left: 0; }
+  .prose th:last-child, .prose td:last-child { padding-right: 0; }
+}
 
 .notfound { text-align: center; padding-top: $space-20; }
 .standalone { max-width: $content-max; }
@@ -1017,9 +1090,20 @@ html:not(.js) {
   gap: $space-8;
   padding: $space-12 0 $space-10;
   @media (max-width: $bp-md) { grid-template-columns: 1fr; padding-top: $space-8; .intro__art { order: -1; max-width: 420px; } }
+  @media (max-width: $bp-sm) { gap: $space-4; padding: 0 0 $space-8; }
 }
-.intro__title { margin: 0; font-family: $font-serif; font-size: clamp(40px, 5vw, 60px); font-weight: 650; line-height: 1.05; letter-spacing: -0.015em; span { color: var(--accent); } }
-.intro__tag { margin: $space-4 0 0; font-family: $font-serif; font-size: 21px; color: var(--text-secondary); }
+.intro__title {
+  margin: 0;
+  font-family: $font-serif;
+  font-size: clamp(40px, 5vw, 60px);
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  span { color: var(--accent); }
+  // Smaller than 40px on the narrowest phones, where the word would not fit otherwise.
+  @media (max-width: $bp-sm) { font-size: min(40px, 10.6vw); }
+}
+.intro__tag { margin: $space-4 0 0; font-family: $font-serif; font-size: 21px; color: var(--text-secondary); @media (max-width: $bp-sm) { margin-top: $space-3; font-size: 19px; } }
 .intro__who {
   font-style: italic;
   font-weight: 600;
@@ -1028,7 +1112,7 @@ html:not(.js) {
   padding-bottom: 1px;
   a#{&}:hover { color: var(--accent); text-decoration: none; background-image: linear-gradient(var(--accent), var(--accent)); }
 }
-.intro .home__search { margin-top: $space-8; }
+.intro .home__search { margin-top: $space-8; @media (max-width: $bp-sm) { margin-top: $space-6; } }
 .intro__art { width: 100%; }
 
 // The neuron: blue cell, amber signal.
@@ -1048,7 +1132,7 @@ html:not(.js) {
 @media (prefers-reduced-motion: reduce) { .neuron__pulses, .neuron__halo, .neuron__glow { display: none; } }
 
 // Three doors, each with a small picture of what is behind it.
-.doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: $space-5; margin-bottom: $space-12; }
+.doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: $space-5; margin-bottom: $space-12; }
 .door {
   --door-hue: var(--accent);
   display: flex;
@@ -1069,6 +1153,28 @@ html:not(.js) {
 .door__kind { font-family: $font-serif; font-size: 22px; font-weight: 600; color: var(--text); transition: color .2s; .door:hover & { color: var(--door-hue); } }
 .door__desc { flex: 1; color: var(--text-secondary); font-size: 15px; }
 .door__count { color: var(--text-tertiary); font-size: $font-size-sm; }
+// A phone: the three doors stacked as full cards filled most of three screens. Each becomes one
+// row instead, its picture shrunk into a strip at the left.
+@media (max-width: $bp-sm) {
+  .doors { grid-template-columns: 1fr; gap: $space-3; margin-bottom: $space-10; }
+  .door { flex-direction: row; }
+  .door__art {
+    flex: none;
+    width: 92px;
+    height: auto;
+    border-bottom: 0;
+    border-right: 1px solid color-mix(in srgb, var(--door-hue) 18%, var(--border));
+    overflow: hidden;
+    // zoom, not scale: the picture must shrink in the layout too, or the timeline (wider than
+    // the strip) is placed by its left edge and spills out to the right.
+    > span { zoom: .6; }
+    > .mini-tl { zoom: .42; }
+  }
+  .door__body { gap: 2px; padding: 14px $space-4 14px; }
+  .door__kind { font-size: 20px; }
+  .door__desc { font-size: 14.5px; line-height: 1.45; }
+  .door__count { margin-top: 4px; font-size: 13px; }
+}
 
 .mini-spines { display: flex; align-items: flex-end; gap: 5px; height: 64px;
   i { width: 13px; border-radius: 2px 3px 3px 2px; transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
@@ -1191,16 +1297,26 @@ html:not(.js) {
 .shelf { position: relative; margin: 0 0 $space-12; }
 .shelf--books { --cw: 180px; --gap-x: #{$space-8}; --gap-y: #{$space-10}; }
 .shelf--readings { --cw: 210px; --gap-x: #{$space-10}; --gap-y: #{$space-12}; }
-.shelf__bar { display: flex; align-items: center; gap: $space-4; }
+// A phone: two smaller covers side by side rather than one with a gap beside it.
+@media (max-width: $bp-sm) {
+  .shelf--books { --cw: 130px; --gap-x: #{$space-5}; --gap-y: #{$space-8}; }
+  .shelf--books .bk__cover { padding: 14px 12px 12px 22px; }
+  .shelf--books .bk__title { font-size: 18px; }
+  .shelf--books .bk__desc { font-size: 14.5px; }
+}
+// Above the track: its top padding (room for a lifted card) reaches up over the arrows, and would
+// otherwise take the taps and clicks meant for them.
+.shelf__bar { position: relative; z-index: 1; display: flex; align-items: center; gap: $space-4; }
 .shelf__h { margin: 0; font-family: $font-serif; font-size: 24px; font-weight: 600; }
 .shelf__arrows { display: none; gap: $space-2; margin-left: auto; }
 .js .shelf:not(.is-static) .shelf__arrows { display: flex; }
 .shelf__h ~ .shelf__arrows, .shelf__h { min-height: 34px; }
 .shelf__track {
   // Room for what a card does on hover (it lifts, tilts, fans its pages; a sheet's tab sits
-  // above it), which the scrolling box would otherwise cut off.
+  // above it), which the scrolling box would otherwise cut off. Sideways it never reaches past
+  // the page's gutter, or the whole page would scroll sideways on a phone.
   --pad-t: 30px;
-  --pad-x: 26px;
+  --pad-x: min(26px, var(--gutter, 26px));
   --pad-b: 34px;
   --fade-l: var(--pad-x);
   --fade-r: var(--pad-x);
@@ -1310,7 +1426,7 @@ html:not(.js) {
 
 // ─── The glossary as a dictionary ───────────────────────────────────────────
 .dict-tools { display: flex; flex-wrap: wrap; align-items: center; gap: $space-3 $space-5; margin-top: $space-6; .chips { margin: 0; } }
-.dict-find { position: relative; flex: 0 1 320px;
+.dict-find { position: relative; flex: 0 1 320px; @media (max-width: $bp-sm) { flex-basis: 100%; }
   svg { position: absolute; left: 11px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); fill: none; stroke: var(--text-tertiary); stroke-width: 2; pointer-events: none; }
   input { width: 100%; padding: 9px $space-3 9px 36px; font: inherit; font-size: 15px; color: var(--text); background: var(--bg-elevated); border: 1px solid var(--border); border-radius: $radius-md;
     &::placeholder { color: var(--text-tertiary); }
@@ -1330,6 +1446,18 @@ html:not(.js) {
   a, span { display: grid; place-items: center; min-width: 30px; height: 30px; font-family: $font-serif; font-size: 16px; font-weight: 600; border-radius: $radius-md; }
   a { color: var(--text); &:hover { color: var(--term); background: var(--term-muted); text-decoration: none; } }
   span { color: var(--border); font-weight: 400; }
+
+  // A phone: the full A–Z wraps to three rows, a third of the screen once it sticks. Only the
+  // letters that have entries stay, on one line that scrolls sideways if it must.
+  @media (max-width: $bp-sm) {
+    flex-wrap: nowrap;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+    span { display: none; }
+    a { flex: none; min-width: 40px; height: 40px; font-size: 18px; }
+  }
 }
 .dict { border-top: 1px solid var(--border); }
 .dict__group {
@@ -1360,4 +1488,25 @@ html:not(.js) {
 
 @media (prefers-reduced-motion: reduce) {
   .door, .mini-spines i, .mini-tl i, .mini-cards > span, .bk__cover, .net__sig line, .sheet, .sheet--stack::before, .sheet--stack::after { transition: none !important; animation: none !important; }
+}
+
+// ─── Touch ───────────────────────────────────────────────────────────────────
+// Last in the file, so these win over the rules above. A finger needs a target about 40px high;
+// small links and buttons get a larger hit area (padding cancelled by a negative margin where the
+// layout must not move), not larger type.
+@media (pointer: coarse) {
+  // iOS zooms the whole page into any text box set under 16px as soon as it is tapped.
+  .navsearch__input, .dict-find input { font-size: 16px; }
+
+  .crumbs a { display: inline-block; padding: 8px 0; margin: -8px 0; }
+  .fold__summary { padding-block: 8px; margin-block: -8px; &::before { top: calc(0.75em + 8px); } }
+  .paper-card__links a { display: inline-block; padding: 8px 0; margin: -8px 0; }
+  .code-copy-btn { padding: 7px 12px; }
+  .chip, .chips li > a, .chips li > span { padding-block: 7px; }
+  .viewswitch button { padding-block: 8px; }
+  .spine__go { padding-block: 8px; }
+  .gpop__back { padding-block: 8px; }
+}
+@media (pointer: coarse) and (min-width: #{$bp-sm + 1px}) {
+  .alpha a, .alpha span { min-width: 38px; height: 38px; }
 }

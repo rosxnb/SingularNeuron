@@ -65,6 +65,9 @@
     position: fixed;
     top: $header-height;
     left: 0;
+    // The visible height: on a phone 100vh reaches under the browser's bottom toolbar, which
+    // would hide the last entries.
+    height: calc(100dvh - #{$header-height});
     width: min(#{$sidebar-width + $space-8}, 82vw);
     background-color: var(--bg-sidebar);
     z-index: 100;
@@ -141,8 +144,11 @@
   margin-inline: auto;
   width: 100%;
 
+  // A phone: the whole width, less the gutter. (The 90vw cap above would take another 5% off
+  // each side, leaving barely 300px of text on a 375px phone.)
   @media (max-width: $bp-md) {
-    --gutter: #{$space-4};
+    --gutter: #{$gutter-phone};
+    max-width: none;
     padding: $space-6 var(--gutter);
   }
 }
@@ -174,6 +180,7 @@
   .main-content {
     max-width: $page-max;
     padding: $space-10 var(--gutter);
+    @media (max-width: $bp-md) { padding-top: $space-6; }
   }
 }
 

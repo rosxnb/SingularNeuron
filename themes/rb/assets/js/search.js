@@ -215,7 +215,7 @@ if (overlay) {
     }
   });
   overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) return close();
+    if (e.target === overlay || e.target.closest('.spot__close')) return close();
     const b = e.target.closest('[data-cat]');
     if (b) { setCat(b.dataset.cat); run(); input.focus(); }
   });

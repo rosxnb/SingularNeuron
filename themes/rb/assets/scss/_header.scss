@@ -22,6 +22,12 @@
   // Full width, like the page below it: the logo sits over the contents rail.
   padding: 0 $space-6;
   gap: $space-4;
+
+  // On a phone the wordmark lines up with the text below it (the page's gutter).
+  @media (max-width: $bp-sm) {
+    padding: 0 $gutter-phone;
+    gap: $space-2;
+  }
 }
 
 // ─── Logo / site title ─────────────────────────────────────────────────────────
@@ -42,6 +48,7 @@
   letter-spacing: -0.005em;
   color: var(--text);
   span { color: var(--accent); }
+  @media (max-width: 359px) { font-size: 18px; }
 }
 
 
@@ -87,6 +94,7 @@
   align-items: center;
   gap: $space-2;
   flex-shrink: 0;
+  @media (max-width: $bp-sm) { gap: 6px; }
 }
 
 // ─── Theme toggle button ───────────────────────────────────────────────────────
@@ -163,4 +171,13 @@
 
   // Pages without a sidebar hide the toggle outright.
   &[hidden] { display: none; }
+}
+
+// ─── Touch ─────────────────────────────────────────────────────────────────────
+// Fingers need bigger buttons than a mouse pointer does (these come after the rules above, which
+// they override).
+@media (pointer: coarse) {
+  .theme-toggle, .sidebar-toggle { width: 40px; height: 40px; }
+  .site-logo { min-height: 44px; }
+  .theme-toggle svg, .sidebar-toggle svg { width: 18px; height: 18px; }
 }

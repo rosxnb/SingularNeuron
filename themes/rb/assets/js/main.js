@@ -26,6 +26,11 @@ try {
   function applyTheme(theme) {
     html.setAttribute('data-theme', theme);
     localStorage.setItem(STORAGE_KEY, theme);
+    // A phone's browser tints its toolbar to match the page; follow the site's theme, not the
+    // system's (the meta tags in head.html only know the system's).
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+      m.setAttribute('content', theme === 'dark' ? '#1f1f1f' : '#f9f8f4');
+    });
     document.dispatchEvent(new CustomEvent('themechange', { detail: { theme: theme } }));
   }
 
@@ -344,6 +349,12 @@ document.addEventListener('DOMContentLoaded', function () {
         o.classList.toggle('is-open', on);
         o.querySelector('.spine__edge').setAttribute('aria-expanded', String(on));
       });
+      // Stacked (a phone), the part that just closed above can pull this one up past the
+      // header: bring its top back into view.
+      if (getComputedStyle(row).flexDirection === 'column') {
+        var top = s.getBoundingClientRect().top;
+        if (top < 64) window.scrollBy({ top: top - 72, behavior: 'smooth' });
+      }
     }
     spines.forEach(function (s) {
       var edge = s.querySelector('.spine__edge');
