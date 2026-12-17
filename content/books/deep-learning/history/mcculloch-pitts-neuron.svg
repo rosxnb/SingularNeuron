@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" style="width: 100%; height: auto; max-width: 800px; display: block; margin: 2rem auto;">
+  <rect width="100%" height="100%" fill="#f1f3f0" rx="8" />
+  <g stroke="black" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="520" y1="150" x2="680" y2="150"/>
+    <polygon points="348,150 520,80 520,220" fill="#ffffff"/>
+    <ellipse cx="358" cy="150" rx="8" ry="28" stroke-width="3"/>
+    <path d="M 60,265 C 250,255 330,235 358,178"/>
+    <path d="M 250,48 Q 440,60 460,103"/>
+    <path d="M 100,29 Q 390,60 420,119"/>
+  </g>
+  <circle cx="420" cy="119" r="7" fill="black" />
+  <circle cx="460" cy="103" r="7" fill="black" />
+  <g>
+    <rect x="580" y="40" width="180" height="40" fill="#fce938" stroke="black" stroke-width="1.5"/>
+    <text x="592" y="66" font-family="'Comic Sans MS', 'Chalkboard SE', 'Marker Felt', sans-serif" font-size="20" fill="black">A single neuron</text>
+  </g>
+</svg>

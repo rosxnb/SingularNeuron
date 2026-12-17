@@ -26,43 +26,7 @@ Using standard graph theory, the **depth** of a network is defined as the length
 
 In deep learning literature, a network is formally considered **"Deep" if its depth is strictly greater than 2**. Therefore, a deep neural network must have at least 3 layers (e.g., an Input layer, at least two Hidden layers, and an Output layer). Depth means the number of layers with trainable parameters.
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" style="width: 100%; height: auto; max-width: 800px; display: block; margin: 1.5rem auto; background-color: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
-  <g stroke="#cbd5e1" stroke-width="1.5">
-    <line x1="100" y1="100" x2="300" y2="70" /> <line x1="100" y1="100" x2="300" y2="150" /> <line x1="100" y1="100" x2="300" y2="230" /> <line x1="100" y1="100" x2="300" y2="310" />
-    <line x1="100" y1="200" x2="300" y2="70" /> <line x1="100" y1="200" x2="300" y2="150" /> <line x1="100" y1="200" x2="300" y2="230" /> <line x1="100" y1="200" x2="300" y2="310" />
-    <line x1="100" y1="300" x2="300" y2="70" /> <line x1="100" y1="300" x2="300" y2="150" /> <line x1="100" y1="300" x2="300" y2="230" /> <line x1="100" y1="300" x2="300" y2="310" />
-    <line x1="300" y1="70" x2="500" y2="70" /> <line x1="300" y1="70" x2="500" y2="150" /> <line x1="300" y1="70" x2="500" y2="230" /> <line x1="300" y1="70" x2="500" y2="310" />
-    <line x1="300" y1="150" x2="500" y2="70" /> <line x1="300" y1="150" x2="500" y2="150" /> <line x1="300" y1="150" x2="500" y2="230" /> <line x1="300" y1="150" x2="500" y2="310" />
-    <line x1="300" y1="230" x2="500" y2="70" /> <line x1="300" y1="230" x2="500" y2="150" /> <line x1="300" y1="230" x2="500" y2="230" /> <line x1="300" y1="230" x2="500" y2="310" />
-    <line x1="300" y1="310" x2="500" y2="70" /> <line x1="300" y1="310" x2="500" y2="150" /> <line x1="300" y1="310" x2="500" y2="230" /> <line x1="300" y1="310" x2="500" y2="310" />
-    <line x1="500" y1="70" x2="700" y2="150" /> <line x1="500" y1="70" x2="700" y2="250" />
-    <line x1="500" y1="150" x2="700" y2="150" /> <line x1="500" y1="150" x2="700" y2="250" />
-    <line x1="500" y1="230" x2="700" y2="150" /> <line x1="500" y1="230" x2="700" y2="250" />
-    <line x1="500" y1="310" x2="700" y2="150" /> <line x1="500" y1="310" x2="700" y2="250" />
-  </g>
-  <g stroke-width="3">
-    <g fill="#fee2e2" stroke="#ef4444">
-      <circle cx="100" cy="100" r="22" /> <circle cx="100" cy="200" r="22" /> <circle cx="100" cy="300" r="22" />
-    </g>
-    <g fill="#eff6ff" stroke="#3b82f6">
-      <circle cx="300" cy="70" r="22" /> <circle cx="300" cy="150" r="22" /> <circle cx="300" cy="230" r="22" /> <circle cx="300" cy="310" r="22" />
-    </g>
-    <g fill="#eff6ff" stroke="#3b82f6">
-      <circle cx="500" cy="70" r="22" /> <circle cx="500" cy="150" r="22" /> <circle cx="500" cy="230" r="22" /> <circle cx="500" cy="310" r="22" />
-    </g>
-    <g fill="#f0fdf4" stroke="#22c55e">
-      <circle cx="700" cy="150" r="22" /> <circle cx="700" cy="250" r="22" />
-    </g>
-  </g>
-  <g font-family="sans-serif" font-size="14" font-weight="bold" fill="#334155" text-anchor="middle">
-    <text x="100" y="35">Input Layer</text>
-    <text x="300" y="35">Hidden Layer 1</text>
-    <text x="500" y="35">Hidden Layer 2</text>
-    <text x="700" y="35">Output Layer</text>
-  </g>
-  <path d="M 300,350 L 300,360 L 700,360 L 700,350" fill="none" stroke="#64748b" stroke-width="2" />
-  <text x="500" y="380" font-family="sans-serif" font-size="14" fill="#64748b" text-anchor="middle">Depth &gt; 2 = "Deep Network"</text>
-</svg>
+![A network with an input layer, two hidden layers and an output layer; a depth greater than 2 makes it a deep network](deep-network.svg)
 
 ## MLPs Approximate Functions
 
@@ -109,89 +73,14 @@ In classification, the network's goal is to draw a boundary between different cl
 * When using piecewise linear activations (like **ReLU** or step functions), the network constructs jagged, intersecting hyperplanes—acting almost like a geodesic dome wrapping around the data.
 * When using continuous, smooth activations (like **Tanh** or **Sigmoid**), the network constructs fluid, wavy, smooth boundaries that elegantly curve around the data clusters.
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 350" style="width: 100%; height: auto; max-width: 850px; display: block; margin: 1.5rem auto; background-color: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0;">
-  <g transform="translate(50, 50)">
-    <rect width="300" height="250" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-    <text x="150" y="-15" font-family="sans-serif" font-size="16" font-weight="bold" fill="#334155" text-anchor="middle">Piecewise Boundary (e.g., ReLU)</text>
-    <circle cx="80" cy="80" r="6" fill="#3b82f6"/><circle cx="110" cy="60" r="6" fill="#3b82f6"/><circle cx="140" cy="90" r="6" fill="#3b82f6"/><circle cx="90" cy="120" r="6" fill="#3b82f6"/>
-    <circle cx="220" cy="180" r="6" fill="#ef4444"/><circle cx="180" cy="210" r="6" fill="#ef4444"/><circle cx="250" cy="200" r="6" fill="#ef4444"/><circle cx="210" cy="230" r="6" fill="#ef4444"/>
-    <polyline points="0,180 120,160 180,100 240,0" fill="none" stroke="#1e293b" stroke-width="3" stroke-dasharray="6"/>
-  </g>
-  <g transform="translate(450, 50)">
-    <rect width="300" height="250" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-    <text x="150" y="-15" font-family="sans-serif" font-size="16" font-weight="bold" fill="#334155" text-anchor="middle">Smooth Boundary (e.g., Tanh)</text>
-    <circle cx="80" cy="80" r="6" fill="#3b82f6"/><circle cx="110" cy="60" r="6" fill="#3b82f6"/><circle cx="140" cy="90" r="6" fill="#3b82f6"/><circle cx="90" cy="120" r="6" fill="#3b82f6"/>
-    <circle cx="220" cy="180" r="6" fill="#ef4444"/><circle cx="180" cy="210" r="6" fill="#ef4444"/><circle cx="250" cy="200" r="6" fill="#ef4444"/><circle cx="210" cy="230" r="6" fill="#ef4444"/>
-    <path d="M 0,200 C 100,200 120,120 180,100 C 240,80 270,40 300,0" fill="none" stroke="#1e293b" stroke-width="3"/>
-  </g>
-</svg>
+![Two clusters of points separated by a jagged piecewise-linear boundary (ReLU) and by a smooth curved boundary (tanh)](classification-boundaries.svg)
 
 ### 2. Regression (Predicting Real Values)
 If we want to predict a continuous numerical curve (like a stock price over time), the Universal Approximation Theorem acts like a massive set of Lego blocks. We can visualize this clearly by looking at how a network builds a simple "square pulse."
 
 To approximate a highly complex, wavy continuous function, the network simply chains together hundreds of these isolated blocks side-by-side, adjusting the height of each pulse. If we use enough neurons to make the individual pulses incredibly narrow, the jagged stairs perfectly blur into a smooth, arbitrary curve.
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 400" style="width: 100%; height: auto; max-width: 850px; display: block; margin: 1.5rem auto; background-color: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0;">
-  <defs>
-    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
-      <path d="M0,0 L0,6 L9,3 z" fill="#64748b" />
-    </marker>
-  </defs>
-  <g transform="translate(20, 60)">
-    <rect width="360" height="300" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" rx="10"/>
-    <text x="180" y="-20" font-family="sans-serif" font-size="16" font-weight="bold" fill="#334155" text-anchor="middle">Building a "Square Pulse"</text>
-    <circle cx="40" cy="150" r="18" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
-    <text x="40" y="155" font-family="sans-serif" font-size="16" font-weight="bold" text-anchor="middle">X</text>
-    <g transform="translate(140, 85)">
-      <circle cx="0" cy="0" r="22" fill="#fff" stroke="#334155" stroke-width="2"/>
-      <text x="0" y="5" font-family="sans-serif" font-size="14" font-weight="bold" text-anchor="middle">T₁</text>
-      <path d="M -30,-45 L -10,-45 L -10,-65 L 15,-65" fill="none" stroke="#ef4444" stroke-width="2"/>
-      <line x1="-30" y1="-55" x2="15" y2="-55" stroke="#cbd5e1" stroke-width="1"/>
-    </g>
-    <g transform="translate(160, 210)">
-      <circle cx="0" cy="0" r="22" fill="#fff" stroke="#334155" stroke-width="2"/>
-      <text x="0" y="5" font-family="sans-serif" font-size="14" font-weight="bold" text-anchor="middle">T₂</text>
-      <path d="M -30,65 L -10,65 L -10,45 L 15,45" fill="none" stroke="#ef4444" stroke-width="2"/>
-      <line x1="-30" y1="55" x2="15" y2="55" stroke="#cbd5e1" stroke-width="1"/>
-    </g>
-    <circle cx="280" cy="150" r="20" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
-    <g transform="translate(325, 150)">
-      <path d="M -15,10 L -5,10 L -5,-10 L 5,-10 L 5,10 L 15,10" fill="none" stroke="#ef4444" stroke-width="2"/>
-      <text x="0" y="-20" font-family="sans-serif" font-size="14" font-weight="bold" fill="#334155" text-anchor="middle">f(x)</text>
-    </g>
-    <g stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)">
-      <line x1="60" y1="140" x2="115" y2="95" />
-      <line x1="60" y1="160" x2="135" y2="210" />
-      <line x1="165" y1="90" x2="255" y2="140" />
-      <line x1="185" y1="210" x2="255" y2="155" />
-    </g>
-    <text x="75" y="110" font-family="sans-serif" font-size="14" fill="#334155">1</text>
-    <text x="75" y="200" font-family="sans-serif" font-size="14" fill="#334155">1</text>
-    <text x="210" y="110" font-family="sans-serif" font-size="14" fill="#334155">1</text>
-    <text x="210" y="210" font-family="sans-serif" font-size="14" fill="#ef4444">-1</text>
-  </g>
-  <g transform="translate(420, 60)">
-    <rect width="400" height="300" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" rx="10"/>
-    <text x="200" y="-20" font-family="sans-serif" font-size="16" font-weight="bold" fill="#334155" text-anchor="middle">Approximating Arbitrary Curves</text>
-    <line x1="30" y1="260" x2="370" y2="260" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <line x1="50" y1="280" x2="50" y2="20" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <g fill="#fee2e2" stroke="#ef4444" stroke-width="1">
-      <rect x="50" y="160" width="25" height="100" />
-      <rect x="75" y="130" width="25" height="130" />
-      <rect x="100" y="90" width="25" height="170" />
-      <rect x="125" y="110" width="25" height="150" />
-      <rect x="150" y="180" width="25" height="80" />
-      <rect x="175" y="210" width="25" height="50" />
-      <rect x="200" y="140" width="25" height="120" />
-      <rect x="225" y="80" width="25" height="180" />
-      <rect x="250" y="100" width="25" height="160" />
-      <rect x="275" y="160" width="25" height="100" />
-      <rect x="300" y="220" width="25" height="40" />
-      <rect x="325" y="180" width="25" height="80" />
-    </g>
-    <path d="M 50,160 C 80,100 120,50 150,180 C 180,260 210,140 240,80 C 270,40 320,200 350,180" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
-  </g>
-</svg>
+![Left: two threshold units T₁ and T₂ with weights 1 and −1 combine into a square pulse f(x). Right: many such pulses side by side approximate a smooth curve](square-pulse.svg)
 
 ---
 

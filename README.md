@@ -75,9 +75,21 @@ A reading's `_index.md` text is its synthesis: the idea its papers share and wha
   button. Options go after the language: ` ```cpp {linenos=table, hl_lines=[2, "5-7"], linenostart=10} `.
 - **Diagrams**: a fenced block that starts with ` ```mermaid `.
 - **Images**: `![What it shows](figure.png)` for a file beside the page. Use `fig` (below) for a
-  caption or a smaller size.
+  caption or a smaller size. A missing file stops the build, as a broken link does.
+- **Drawings**: keep the SVG beside the page and write `![What it shows](drawing.svg)`, or `fig` for
+  a caption. The build pastes the file into the page instead of linking it as an image, so the note
+  stays clean while the drawing behaves as if written inline:
+  - `currentColor` is the text colour, and the theme's colours work in `style`
+    (`style="fill: var(--accent)"`, also `--term`, `--paper`, `--text-secondary`); the drawing then
+    follows the dark theme. Hex colours stay as they are in both themes.
+  - Animations in it run (`<animate>`, CSS).
+  - Its ids get a prefix, and references to them follow (`url(#…)`, `href="#…"`, `begin="grow.end"`),
+    so two drawings on a page can both have `id="arrow"`. Write ids without hyphens if an animation
+    refers to them (`grow_in`, not `grow-in`): browsers misread `grow-in.end`.
+  - A `<style>` in the file reaches the whole page once pasted in: prefix its class names.
+  - Keep its `viewBox`; it scales down to fit the column.
 - **Also**: tables, footnotes (`text[^1]` … `[^1]: note`), task lists (`- [ ] item`),
-  `~~strikethrough~~`, and raw HTML such as an inline `<svg>`.
+  `~~strikethrough~~`, and raw HTML.
 
 ### Shortcodes
 
@@ -93,6 +105,7 @@ Folds may sit inside list items.
 
 {{< fig src="figure.png" alt="What it shows" caption="Caption, *Markdown* allowed" class="fig--medium" >}}
 class: fig--small (400px), fig--medium (600px) or fig--full. alt, caption and class are optional.
+An .svg src is pasted into the page, as for ![…](drawing.svg).
 
 {{< context "/books/nlp/transformer" >}}
 In a glossary entry: what the term means in one chapter or paper, as opposed to in general.

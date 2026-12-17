@@ -36,38 +36,7 @@ While often used interchangeably in casual discussion, there is a strict mathema
 - **Affine Combination**: A linear combination plus an offset or translation ($w_1 x_1 + w_2 x_2 + b$). The addition of the bias term ($b$) allows the boundary to shift away from the origin,
   giving the model the freedom to fit patterns anywhere in the mathematical space.
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 350" style="width: 100%; height: auto; max-width: 700px; display: block; margin: 1.5rem auto; background-color: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
-  <defs>
-    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
-      <path d="M0,0 L0,6 L9,3 z" fill="#64748b" />
-    </marker>
-  </defs>
-  <g stroke="#e2e8f0" stroke-width="1">
-    <line x1="50" y1="50" x2="650" y2="50" />
-    <line x1="50" y1="100" x2="650" y2="100" />
-    <line x1="50" y1="150" x2="650" y2="150" />
-    <line x1="50" y1="200" x2="650" y2="200" />
-    <line x1="50" y1="250" x2="650" y2="250" />
-    <line x1="50" y1="300" x2="650" y2="300" />
-    <line x1="150" y1="30" x2="150" y2="320" />
-    <line x1="250" y1="30" x2="250" y2="320" />
-    <line x1="350" y1="30" x2="350" y2="320" />
-    <line x1="450" y1="30" x2="450" y2="320" />
-    <line x1="550" y1="30" x2="550" y2="320" />
-  </g>
-  <line x1="50" y1="200" x2="650" y2="200" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
-  <line x1="350" y1="320" x2="350" y2="30" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
-  <text x="635" y="190" font-family="sans-serif" font-size="14" fill="#64748b">X</text>
-  <text x="360" y="45" font-family="sans-serif" font-size="14" fill="#64748b">Y</text>
-  <text x="330" y="215" font-family="sans-serif" font-size="14" fill="#64748b">0</text>
-  <line x1="100" y1="300" x2="600" y2="100" stroke="#3b82f6" stroke-width="3" />
-  <text x="490" y="160" font-family="sans-serif" font-size="16" fill="#3b82f6" font-weight="bold">Linear: y = wx</text>
-  <line x1="100" y1="230" x2="600" y2="30" stroke="#ef4444" stroke-width="3" />
-  <text x="140" y="115" font-family="sans-serif" font-size="16" fill="#ef4444" font-weight="bold">Affine: y = wx + b</text>
-  <line x1="350" y1="200" x2="350" y2="130" stroke="#10b981" stroke-width="3" stroke-dasharray="4" />
-  <circle cx="350" cy="130" r="5" fill="#ef4444" />
-  <text x="360" y="170" font-family="sans-serif" font-size="16" fill="#10b981" font-weight="bold">Bias (b)</text>
-</svg>
+![Two parallel lines: y = wx passes through the origin, and y = wx + b is lifted by the bias b](linear-vs-affine.svg)
 {{< /callout >}}
 
 ## Common Activation Functions
@@ -102,34 +71,7 @@ A beautiful property of the sigmoid function is that its derivative can be expre
 \end{aligned}
 ```
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300" style="width: 100%; height: auto; max-width: 500px; display: block; margin: 1.5rem auto; background-color: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0;">
-  <defs>
-    <marker id="arrow-sig" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
-      <path d="M0,0 L0,6 L9,3 z" fill="#64748b" />
-    </marker>
-  </defs>
-  <g stroke="#e2e8f0" stroke-width="1">
-    <line x1="50" y1="50" x2="450" y2="50" />
-    <line x1="50" y1="150" x2="450" y2="150" />
-    <line x1="116.6" y1="50" x2="116.6" y2="250" />
-    <line x1="183.3" y1="50" x2="183.3" y2="250" />
-    <line x1="316.6" y1="50" x2="316.6" y2="250" />
-    <line x1="383.3" y1="50" x2="383.3" y2="250" />
-    <line x1="450" y1="50" x2="450" y2="250" />
-  </g>
-  <line x1="50" y1="250" x2="470" y2="250" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-sig)" />
-  <line x1="250" y1="250" x2="250" y2="30" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-sig)" />
-  <polyline points="50,249.6 66.6,249.2 83.3,248.8 100,247.8 116.6,246.4 133.3,244 150,240.6 166.6,234.8 183.3,226.2 200,213.6 216.6,196.2 233.3,174.6 250,150 266.6,125.6 283.3,103.8 300,86.6 316.6,73.8 333.3,65.2 350,59.4 366.6,56 383.3,53.6 400,52.2 416.6,51.4 433.3,50.8 450,50.4" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linejoin="round" />
-  <text x="50" y="270" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">-6</text>
-  <text x="116.6" y="270" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">-4</text>
-  <text x="183.3" y="270" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">-2</text>
-  <text x="250" y="270" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">0</text>
-  <text x="316.6" y="270" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">2</text>
-  <text x="383.3" y="270" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">4</text>
-  <text x="450" y="270" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">6</text>
-  <text x="240" y="154" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="end">0.5</text>
-  <text x="240" y="54" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="end">1.0</text>
-</svg>
+![The sigmoid curve from z = −6 to 6, rising from 0 to 1 and crossing 0.5 at z = 0](sigmoid.svg)
 
 ---
 
@@ -157,38 +99,7 @@ Like the sigmoid, the derivative of the Tanh function cleanly reduces to a formu
 \end{aligned}
 ```
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300" style="width: 100%; height: auto; max-width: 500px; display: block; margin: 1.5rem auto; background-color: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0;">
-  <defs>
-    <marker id="arrow-tanh" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
-      <path d="M0,0 L0,6 L9,3 z" fill="#64748b" />
-    </marker>
-  </defs>
-  <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4">
-    <line x1="50" y1="50" x2="450" y2="50" />
-    <line x1="50" y1="100" x2="450" y2="100" />
-    <line x1="50" y1="200" x2="450" y2="200" />
-    <line x1="50" y1="250" x2="450" y2="250" />
-    <line x1="116.6" y1="50" x2="116.6" y2="250" />
-    <line x1="183.3" y1="50" x2="183.3" y2="250" />
-    <line x1="316.6" y1="50" x2="316.6" y2="250" />
-    <line x1="383.3" y1="50" x2="383.3" y2="250" />
-    <line x1="450" y1="50" x2="450" y2="250" />
-  </g>
-  <line x1="50" y1="150" x2="470" y2="150" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-tanh)" />
-  <line x1="250" y1="270" x2="250" y2="30" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-tanh)" />
-  <polyline points="50,249.6 66.6,249.2 83.3,248.8 100,247.8 116.6,246.4 133.3,244 150,240.6 166.6,234.8 183.3,226.2 200,213.6 216.6,196.2 233.3,174.6 250,150 266.6,125.6 283.3,103.8 300,86.6 316.6,73.8 333.3,65.2 350,59.4 366.6,56 383.3,53.6 400,52.2 416.6,51.4 433.3,50.8 450,50.4" fill="none" stroke="#8b5cf6" stroke-width="3" stroke-linejoin="round" />
-  <text x="50" y="168" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">-3</text>
-  <text x="116.6" y="168" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">-2</text>
-  <text x="183.3" y="168" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">-1</text>
-  <text x="256" y="168" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="start">0</text>
-  <text x="316.6" y="168" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">1</text>
-  <text x="383.3" y="168" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">2</text>
-  <text x="450" y="168" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">3</text>
-  <text x="240" y="254" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="end">-1.0</text>
-  <text x="240" y="204" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="end">-0.5</text>
-  <text x="240" y="104" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="end">0.5</text>
-  <text x="240" y="54" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="end">1.0</text>
-</svg>
+![The tanh curve from z = −3 to 3, rising from −1 to 1 through the origin](tanh.svg)
 
 ---
 
@@ -215,28 +126,7 @@ but in software implementations (like PyTorch or TensorFlow), it is arbitrarily 
 \end{cases}
 ```
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300" style="width: 100%; height: auto; max-width: 500px; display: block; margin: 1.5rem auto; background-color: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0;">
-  <defs>
-    <marker id="arrow-relu" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
-      <path d="M0,0 L0,6 L9,3 z" fill="#64748b" />
-    </marker>
-  </defs>
-  <g stroke="#f1f5f9" stroke-width="1">
-    <line x1="50" y1="50" x2="450" y2="50" />
-    <line x1="50" y1="100" x2="450" y2="100" />
-    <line x1="50" y1="150" x2="450" y2="150" />
-    <line x1="50" y1="200" x2="450" y2="200" />
-    <line x1="100" y1="30" x2="100" y2="270" />
-    <line x1="175" y1="30" x2="175" y2="270" />
-    <line x1="325" y1="30" x2="325" y2="270" />
-    <line x1="400" y1="30" x2="400" y2="270" />
-  </g>
-  <line x1="50" y1="250" x2="450" y2="250" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-relu)" />
-  <line x1="250" y1="280" x2="250" y2="20" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-relu)" />
-  <path d="M 50,249 L 250,249 L 430,69" fill="none" stroke="#10b981" stroke-width="4" stroke-linejoin="round" />
-  <text x="230" y="265" font-family="sans-serif" font-size="12" fill="#64748b">0</text>
-  <text x="440" y="240" font-family="sans-serif" font-size="12" fill="#64748b">z</text>
-</svg>
+![ReLU: zero for negative z, then a straight line rising from the origin](relu.svg)
 
 ---
 
@@ -262,28 +152,7 @@ The derivative is trivial to compute, ensuring the computational efficiency of s
 \end{cases}
 ```
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300" style="width: 100%; height: auto; max-width: 500px; display: block; margin: 1.5rem auto; background-color: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0;">
-  <defs>
-    <marker id="arrow-lrelu" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
-      <path d="M0,0 L0,6 L9,3 z" fill="#64748b" />
-    </marker>
-  </defs>
-  <g stroke="#f1f5f9" stroke-width="1">
-    <line x1="50" y1="50" x2="450" y2="50" />
-    <line x1="50" y1="100" x2="450" y2="100" />
-    <line x1="50" y1="150" x2="450" y2="150" />
-    <line x1="50" y1="200" x2="450" y2="200" />
-    <line x1="100" y1="30" x2="100" y2="270" />
-    <line x1="175" y1="30" x2="175" y2="270" />
-    <line x1="325" y1="30" x2="325" y2="270" />
-    <line x1="400" y1="30" x2="400" y2="270" />
-  </g>
-  <line x1="50" y1="250" x2="450" y2="250" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-lrelu)" />
-  <line x1="250" y1="280" x2="250" y2="20" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-lrelu)" />
-  <path d="M 50,275 L 250,249 L 430,69" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linejoin="round" />
-  <text x="230" y="240" font-family="sans-serif" font-size="12" fill="#64748b">0</text>
-  <text x="440" y="240" font-family="sans-serif" font-size="12" fill="#64748b">z</text>
-</svg>
+![Leaky ReLU: a shallow slope for negative z, then a straight line rising from the origin](leaky-relu.svg)
 
 ---
 
@@ -307,25 +176,4 @@ The derivative relies on the Gaussian probability density function $\phi(z)$. Th
 \text{GELU}'(z) = \Phi(z) + z \phi(z)
 ```
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300" style="width: 100%; height: auto; max-width: 500px; display: block; margin: 1.5rem auto; background-color: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0;">
-  <defs>
-    <marker id="arrow-gelu" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
-      <path d="M0,0 L0,6 L9,3 z" fill="#64748b" />
-    </marker>
-  </defs>
-  <g stroke="#f1f5f9" stroke-width="1">
-    <line x1="50" y1="50" x2="450" y2="50" />
-    <line x1="50" y1="100" x2="450" y2="100" />
-    <line x1="50" y1="150" x2="450" y2="150" />
-    <line x1="50" y1="200" x2="450" y2="200" />
-    <line x1="100" y1="30" x2="100" y2="270" />
-    <line x1="175" y1="30" x2="175" y2="270" />
-    <line x1="325" y1="30" x2="325" y2="270" />
-    <line x1="400" y1="30" x2="400" y2="270" />
-  </g>
-  <line x1="50" y1="250" x2="450" y2="250" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-gelu)" />
-  <line x1="250" y1="280" x2="250" y2="20" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-gelu)" />
-  <path d="M 50,250 L 150,250 C 200,250 215,268 250,249 C 280,225 320,180 430,70" fill="none" stroke="#ec4899" stroke-width="4" stroke-linecap="round" />
-  <text x="230" y="240" font-family="sans-serif" font-size="12" fill="#64748b">0</text>
-  <text x="440" y="240" font-family="sans-serif" font-size="12" fill="#64748b">z</text>
-</svg>
+![GELU: near zero for negative z with a small dip below it, then close to the line y = z for positive z](gelu.svg)

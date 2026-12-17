@@ -1040,6 +1040,10 @@ pre { @include scroll-cue(var(--bg-code)); }
 .callout--warning { --sc: var(--callout-warning); }
 .callout--danger  { --sc: var(--callout-danger); }
 
+// An SVG file pasted into the page (_partials/svg.html): centred, never wider than the column.
+svg[data-inline] { display: block; max-width: 100%; height: auto; margin: $space-6 auto; }
+figure > svg[data-inline] { margin: 0 auto $space-3; }
+
 // A long word or address breaks rather than running past the edge.
 .prose p, .prose li { overflow-wrap: break-word; }
 

@@ -45,8 +45,12 @@ disableAliases = true
 [markup]
     [markup.goldmark]
         [markup.goldmark.renderer]
-            # Raw HTML is still needed by the inline SVGs in the deep-learning book.
+            # Raw HTML in Markdown (a <br>, a <details>, an inline <svg>) passes through.
             unsafe = true
+        [markup.goldmark.parser]
+            # An image on a line of its own is a block, not a paragraph holding an image: a drawing
+            # pasted in from its .svg file (render-image.html) sits where an inline <svg> would.
+            wrapStandAloneImageWithinParagraph = false
         # Math goes to layouts/_markup/render-passthrough.html untouched, and is rendered there
         # at build time. Without this, Goldmark eats backslash escapes inside formulas.
         [markup.goldmark.extensions.passthrough]

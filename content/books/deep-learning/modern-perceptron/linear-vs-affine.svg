@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 350" style="width: 100%; height: auto; max-width: 700px; display: block; margin: 1.5rem auto; background-color: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#64748b" />
+    </marker>
+  </defs>
+  <g stroke="#e2e8f0" stroke-width="1">
+    <line x1="50" y1="50" x2="650" y2="50" />
+    <line x1="50" y1="100" x2="650" y2="100" />
+    <line x1="50" y1="150" x2="650" y2="150" />
+    <line x1="50" y1="200" x2="650" y2="200" />
+    <line x1="50" y1="250" x2="650" y2="250" />
+    <line x1="50" y1="300" x2="650" y2="300" />
+    <line x1="150" y1="30" x2="150" y2="320" />
+    <line x1="250" y1="30" x2="250" y2="320" />
+    <line x1="350" y1="30" x2="350" y2="320" />
+    <line x1="450" y1="30" x2="450" y2="320" />
+    <line x1="550" y1="30" x2="550" y2="320" />
+  </g>
+  <line x1="50" y1="200" x2="650" y2="200" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <line x1="350" y1="320" x2="350" y2="30" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="635" y="190" font-family="sans-serif" font-size="14" fill="#64748b">X</text>
+  <text x="360" y="45" font-family="sans-serif" font-size="14" fill="#64748b">Y</text>
+  <text x="330" y="215" font-family="sans-serif" font-size="14" fill="#64748b">0</text>
+  <line x1="100" y1="300" x2="600" y2="100" stroke="#3b82f6" stroke-width="3" />
+  <text x="490" y="160" font-family="sans-serif" font-size="16" fill="#3b82f6" font-weight="bold">Linear: y = wx</text>
+  <line x1="100" y1="230" x2="600" y2="30" stroke="#ef4444" stroke-width="3" />
+  <text x="140" y="115" font-family="sans-serif" font-size="16" fill="#ef4444" font-weight="bold">Affine: y = wx + b</text>
+  <line x1="350" y1="200" x2="350" y2="130" stroke="#10b981" stroke-width="3" stroke-dasharray="4" />
+  <circle cx="350" cy="130" r="5" fill="#ef4444" />
+  <text x="360" y="170" font-family="sans-serif" font-size="16" fill="#10b981" font-weight="bold">Bias (b)</text>
+</svg>

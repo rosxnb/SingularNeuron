@@ -1,0 +1,27 @@
+{{- /*
+Every Markdown image passes through here.
+
+  ![What it shows](figure.png)    a file in this page's folder.
+  ![What it shows](drawing.svg)   an SVG file in this page's folder, pasted into the page at build
+                                  time (_partials/svg.html), so it takes the theme's colours.
+  ![…](https://…)                 external, left as written.
+
+An image file that does not exist is a build error on published pages and a warning on drafts,
+as for links.
+*/ -}}
+{{- $p := .PageInner -}}
+{{- $u := urls.Parse .Destination -}}
+{{- $res := "" -}}
+{{- if and .Destination (not $u.IsAbs) -}}
+  {{- $path := strings.TrimPrefix "./" $u.Path -}}
+  {{- $res = or ($p.Resources.Get $path) (resources.Get $path) -}}
+  {{- if not $res -}}
+    {{- $msg := printf "%s: image %q does not exist" .Position .Destination -}}
+    {{- if $p.Draft }}{{ warnf "%s" $msg }}{{ else }}{{ errorf "%s" $msg }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- if and $res (eq (path.Ext $res.Name | lower) ".svg") -}}
+  {{- partial "svg.html" (dict "res" $res "alt" .PlainText "key" (printf "%v" .Position)) -}}
+{{- else -}}
+  <img src="{{ with $res }}{{ .RelPermalink }}{{ else }}{{ $.Destination }}{{ end }}" alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy">
+{{- end -}}

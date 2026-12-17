@@ -2,14 +2,28 @@
 Usage: {{< fig src="image.png" alt="skipable" caption="skipable" class="has 3 options" >}}
 
 class: fig--small, fig--medium, fig--full (_content.scss)
+An .svg file is pasted into the page at build time (_partials/svg.html), not shown as an <img>.
 */}}
 
 {{- $src := .Get "src" -}}
 {{- $alt := .Get "alt" | default "" -}}
 {{- $caption := .Get "caption" | default "" -}}
 {{- $class := .Get "class" | default "" -}}
+{{- $u := urls.Parse $src -}}
+{{- $res := "" -}}
+{{- if not $u.IsAbs -}}
+  {{- $res = or (.Page.Resources.Get (strings.TrimPrefix "./" $u.Path)) (resources.Get $u.Path) -}}
+  {{- if not $res -}}
+    {{- $msg := printf "%s: fig: %q does not exist" .Position $src -}}
+    {{- if .Page.Draft }}{{ warnf "%s" $msg }}{{ else }}{{ errorf "%s" $msg }}{{ end -}}
+  {{- end -}}
+{{- end -}}
 
 <figure{{ with $class }} class="{{ . }}"{{ end }}>
-  <img src="{{ $src }}" alt="{{ $alt }}" loading="lazy">
+  {{- if and $res (eq (path.Ext $res.Name | lower) ".svg") }}
+  {{ partial "svg.html" (dict "res" $res "alt" $alt "key" (printf "%v" .Position)) }}
+  {{- else }}
+  <img src="{{ with $res }}{{ .RelPermalink }}{{ else }}{{ $src }}{{ end }}" alt="{{ $alt }}" loading="lazy">
+  {{- end }}
   {{ with $caption }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}
 </figure>

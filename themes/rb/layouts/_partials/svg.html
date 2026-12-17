@@ -1,0 +1,45 @@
+{{- /*
+Pastes an SVG file into the page at build time, so the drawing lives in its own file but is part of
+the page: currentColor and the theme's colours (var(--accent) …) work in it, it follows the dark
+theme, and its animations run. Used by `![…](file.svg)` (render-image.html) and the fig shortcode.
+
+Ids in the file get a prefix unique to this use, and every reference to them is rewritten to match
+(url(#…), href="#…", aria-labelledby, SMIL begin/end such as "grow.end"), so two drawings on one
+page can both define <marker id="arrow">.
+
+@context {resource} res  The SVG file, a page resource.
+@context {string}   alt  What it shows, for screen readers; empty marks the drawing decorative.
+@context {string}   key  Unique to this use on the page (the caller's .Position).
+*/ -}}
+{{- $s := .res.Content -}}
+{{- /* What drawing programs leave around the drawing: the XML prolog, a DOCTYPE, comments. */ -}}
+{{- $s = replaceRE `(?s)<\?xml.*?\?>|<!DOCTYPE[^>]*>|<!--.*?-->` "" $s -}}
+{{- $s = trim $s " \n\r\t" -}}
+
+{{- /* Underscores, not hyphens: browsers read "a-b.end" in an animation's begin as "a", minus a
+       time offset, and the chain never fires. An id must not start with a digit either. */ -}}
+{{- $base := replace (path.BaseName .res.Name | anchorize) "-" "_" -}}
+{{- if findRE `^[0-9]` $base 1 }}{{ $base = printf "f%s" $base }}{{ end -}}
+{{- $p := printf "%s_%s_" $base (substr (md5 .key) 0 4) -}}
+{{- $s = replaceRE `(\sid=["']\s*)` (printf "${1}%s" $p) $s -}}
+{{- $s = replaceRE `(href=["']\s*)#` (printf "${1}#%s" $p) $s -}}
+{{- $s = replaceRE `(url\(\s*["']?)#` (printf "${1}#%s" $p) $s -}}
+{{- range findRESubmatch `\s(begin|end|aria-labelledby|aria-describedby)=("[^"]*"|'[^']*')` $s -}}
+  {{- $attr := index . 1 -}}
+  {{- $val := index . 2 -}}
+  {{- $new := "" -}}
+  {{- if hasPrefix $attr "aria" -}}
+    {{- $new = replaceRE `([^\s"']+)` (printf "%s${1}" $p) $val -}}
+  {{- else -}}
+    {{- /* "0s; grow.end+1s": only the tokens that name another animation. */ -}}
+    {{- $new = replaceRE `([A-Za-z_][\w-]*)\.(begin|end|repeat|click)` (printf "%s${1}.${2}" $p) $val -}}
+  {{- end -}}
+  {{- $s = replace $s (printf " %s=%s" $attr $val) (printf " %s=%s" $attr $new) -}}
+{{- end -}}
+
+{{- /* On the root: a role and name for screen readers (or hidden when decorative), and kept out of
+       the search index, whose excerpts would otherwise fill with the drawing's labels. */ -}}
+{{- $a := `data-inline data-pagefind-ignore` -}}
+{{- with .alt }}{{ $a = printf `%s role="img" aria-label="%s"` $a (htmlEscape .) }}{{ else }}{{ $a = printf `%s aria-hidden="true"` $a }}{{ end -}}
+{{- $s = replaceRE `<svg\b` (printf "<svg %s" (replace $a "$" "$$")) $s 1 -}}
+{{- $s | safeHTML -}}
