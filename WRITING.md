@@ -129,8 +129,10 @@ Kinema (`~/CodeHub/Projects/GraphEng`) exports its scenes as SVGs that follow al
 `kinema-docs/guides/svg-for-notes.md` says how to write one; then:
 
 ```sh
-./build/debug/bin/scenes my_scene --svg --out …/content/books/<book>/<chapter>/my-scene.svg
+./build/debug/bin/scenes my_scene --svg --theme notes --out …/content/books/<book>/<chapter>/my-scene.svg
 ```
+
+`--theme notes` gives the drawing the site's text colours, cards and fonts; without it, it keeps Kinema's own.
 
 Which to reach for:
 
