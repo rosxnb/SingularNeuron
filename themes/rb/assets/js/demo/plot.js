@@ -2,7 +2,8 @@
  * Drawing: line plots in an <svg>, and bar charts and heatmap tables in HTML.
  *
  * Colours are theme names ('accent', 'term', 'paper', 'amber', 'red', 'violet', 'text-tertiary' …),
- * or the vivid palette's ('kn-sky', 'kn-coral' …, assets/scss/_palette.scss), and are written as var(--name), so everything drawn here follows the theme toggle with no redraw.
+ * or the drawing palette's ('kn-sky', 'kn-coral' …, assets/scss/_palette.scss), and are written as
+ * var(--name), so everything drawn here follows the theme toggle with no redraw.
  */
 
 import { clamp } from './math.js';
@@ -259,7 +260,7 @@ export function heatmap(el, rows, cols, cells, { digits = 2, color = 'accent', m
   const lo = min ?? Math.min(...flat), hi = max ?? Math.max(...flat);
   const pct = (x) => (hi > lo ? Math.round((100 * (x - lo)) / (hi - lo)) : 0);
   const kn = color.startsWith('kn-');
-  const cell = (k) => (kn ? `background:${shade(color, k / 100)}${k > 60 ? ';color:#1b1a18' : ''}`
+  const cell = (k) => (kn ? `background:${shade(color, k / 100)}${k > 60 ? `;color:var(--${color}-on)` : ''}`
     : `background:color-mix(in srgb, ${v(color)} ${k}%, transparent)${k > 55 ? ';color:var(--bg-elevated)' : ''}`);
   el.innerHTML = `<div class="demo-scroll"><table class="demo-heat"><thead><tr><th></th>${cols.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${
     rows.map((r, i) => `<tr><th scope="row">${esc(r)}</th>${cells[i].map((x) => {

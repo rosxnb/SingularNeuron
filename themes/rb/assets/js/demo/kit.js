@@ -1,6 +1,6 @@
 /**
  * Ready-made parts for explaining machine learning, with the look of Kinema's kit (chip, cells,
- * network), so an interactive demo matches the animations around it. Colours are the palette's
+ * network), so an interactive demo matches the animations around it. Colours are the site palette's
  * ('kn-sky' …, assets/scss/_palette.scss) and follow the theme.
  */
 
@@ -21,7 +21,7 @@ export function chips(el, words, { color = 'kn-sky', active = [], pick } = {}) {
   const focused = [...el.querySelectorAll('.demo-chip')].indexOf(document.activeElement);
   el.innerHTML = `<div class="demo-chips">${words.map((w, i) => {
     const c = typeof color === 'function' ? color(i) : color;
-    return `<${tag} class="demo-chip" ${pick ? `aria-pressed="${on.includes(i)}"` : ''} style="--line:var(--${c});--fill:var(--${c}-fill)">${esc(w)}</${tag.split(' ')[0]}>`;
+    return `<${tag} class="demo-chip" ${pick ? `aria-pressed="${on.includes(i)}"` : ''} style="--line:var(--${c});--fill:var(--${c}-fill);--on:var(--${c}-on)">${esc(w)}</${tag.split(' ')[0]}>`;
   }).join('')}</div>`;
   const all = [...el.querySelectorAll('.demo-chip')];
   if (!pick) return;

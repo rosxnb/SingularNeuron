@@ -1,36 +1,87 @@
-// ─── Drawing palette ──────────────────────────────────────────────────────────
-// Ten vivid hues for what a figure is about, shared by Kinema's SVGs (they ask for var(--kn-sky)),
-// drawings made by hand and demos ('kn-sky' in plot.js). The quieter inks in _variables.scss remain
-// the ones for lines, labels and surfaces. Each hue has four shades, in both themes:
+// ─── Drawing palettes ─────────────────────────────────────────────────────────
+// Choose one for the whole site in hugo.toml:  [params]  palette = "ember"
+//
+// Ten hues for what a figure is about, shared by Kinema's SVGs (they ask for var(--kn-sky)), drawings
+// made by hand and demos ('kn-sky' in plot.js). Every palette fills the same ten names, so changing it
+// recolours every figure and none has to be edited. A name is therefore a place in the palette and not
+// a promise: in a warm palette "sky" is dusk, the cool partner (the notes at the right say which).
+// The quieter inks in _variables.scss remain the ones for lines, labels and surfaces.
+//
+// Each hue has five shades, in both themes:
 //   --kn-sky        lines and outlines: at least 3:1 on a card
 //   --kn-sky-fill   solid areas (bars, full cells): brighter, since a large area needs less contrast
 //   --kn-sky-text   words and formulas: at least 4.5:1 on the page and on cards
 //   --kn-sky-wash   the pale end of a colour scale, and tints behind things: the same hue, so a
 //                   half-strength cell stays vivid instead of fading into grey
-$kn-hues: (
-  //            light: line, fill, text, wash          dark: line, fill, text, wash
-  ("coral",     #e5484d, #ff5d5d, #d2353e, #ffeeed,   #ff7a70, #ff7a70, #ff7a70, #4a2322),
-  ("tangerine", #e8590c, #ff7a1f, #c34804, #ffefe9,   #ffa057, #ffa057, #ffa057, #492517),
-  ("sun",       #b88300, #ffb800, #946a0b, #fdf1de,   #ffd24a, #ffd24a, #ffd24a, #402c05),
-  ("lime",      #5c9a12, #84cc16, #497e04, #ebf7e4,   #b6e34d, #b6e34d, #b6e34d, #243715),
-  ("mint",      #0f9f6e, #12c286, #0a8158, #e3f9ed,   #4ee3a5, #4ee3a5, #4ee3a5, #0b3a27),
-  ("aqua",      #0891b2, #16b8d9, #077b97, #e1f7ff,   #4fd8eb, #4fd8eb, #4fd8eb, #013645),
-  ("sky",       #1677ff, #2b8cff, #076bed, #ebf3ff,   #63b3ff, #63b3ff, #63b3ff, #1d304e),
-  ("indigo",    #4f46e5, #6259ff, #4f46e5, #eff2ff,   #9b95ff, #9b95ff, #9b95ff, #292d4e),
-  ("grape",     #8b3df5, #9a4dff, #8b3df5, #f3f0ff,   #c79bff, #c79bff, #c79bff, #33294b),
-  ("pink",      #e0359a, #f54bae, #d0218d, #ffedf5,   #ff86cc, #ff86cc, #ff86cc, #462335),
+//   --kn-sky-on     letters on a solid area of it
+//
+// To add a palette, copy one of these and change the colours; its key is the name hugo.toml uses.
+@use "hugo:vars" as site;
+@use "sass:list";
+@use "sass:map";
+
+$palettes: (
+  // name: (light: line fill text wash on, dark: line fill text wash on)
+
+  // Bright and cool-leaning: Kinema's own.
+  "vivid": (
+    "coral":       (#e5484d #ff5d5d #d2353e #ffeeed #1b1a18, #ff7a70 #ff7a70 #ff7a70 #4a2322 #1b1a18),
+    "tangerine":   (#e8590c #ff7a1f #c34804 #ffefe9 #1b1a18, #ffa057 #ffa057 #ffa057 #492517 #1b1a18),
+    "sun":         (#b88300 #ffb800 #946a0b #fdf1de #1b1a18, #ffd24a #ffd24a #ffd24a #402c05 #1b1a18),
+    "lime":        (#5c9a12 #84cc16 #497e04 #ebf7e4 #1b1a18, #b6e34d #b6e34d #b6e34d #243715 #1b1a18),
+    "mint":        (#0f9f6e #12c286 #0a8158 #e3f9ed #1b1a18, #4ee3a5 #4ee3a5 #4ee3a5 #0b3a27 #1b1a18),
+    "aqua":        (#0891b2 #16b8d9 #077b97 #e1f7ff #1b1a18, #4fd8eb #4fd8eb #4fd8eb #013645 #1b1a18),
+    "sky":         (#1677ff #2b8cff #076bed #ebf3ff #1b1a18, #63b3ff #63b3ff #63b3ff #1d304e #1b1a18),
+    "indigo":      (#4f46e5 #6259ff #4f46e5 #eff2ff #1b1a18, #9b95ff #9b95ff #9b95ff #292d4e #1b1a18),
+    "grape":       (#8b3df5 #9a4dff #8b3df5 #f3f0ff #1b1a18, #c79bff #c79bff #c79bff #33294b #1b1a18),
+    "pink":        (#e0359a #f54bae #d0218d #ffedf5 #1b1a18, #ff86cc #ff86cc #ff86cc #462335 #1b1a18),
+  ),
+
+  // Warm and vivid. Tangerine and aqua are the same here: don't compare them in one figure.
+  // Experiments, safe combinations and scales: ~/CodeHub/Projects/GraphEng/WARM_COLORS.md.
+  "ember": (
+    "coral":       (#de3417 #fb542e #d82d0e #ffedea #1b1a18, #fd6f50 #fd6f50 #fd6f50 #48251d #1b1a18),  // flame
+    "tangerine":   (#df6a0c #fe8e38 #b65608 #ffeee5 #1b1a18, #fc9a54 #fc9a54 #fc9a54 #462813 #1b1a18),  // apricot
+    "sun":         (#b47d06 #fdc215 #976901 #fdf0dc #1b1a18, #fed756 #fed756 #fed756 #3a2f0a #1b1a18),  // honey
+    "lime":        (#6a7300 #a2af10 #6a7300 #f1f5de #1b1a18, #bcd155 #bcd155 #bcd155 #2e3411 #1b1a18),  // olive
+    "mint":        (#05787d #2cb3b3 #05787d #dcf8fa #1b1a18, #67d2cc #67d2cc #67d2cc #003936 #1b1a18),  // lagoon
+    "aqua":        (#df6a0c #fe8e38 #b65608 #ffeee5 #1b1a18, #fc9a54 #fc9a54 #fc9a54 #462813 #1b1a18),  // apricot
+    "sky":         (#454e9f #626fd2 #454e9f #eef1ff #1b1a18, #969cee #969cee #969cee #2b2d4c #1b1a18),  // dusk
+    "indigo":      (#811968 #aa2b8a #811968 #ffebf7 #ffffff, #e07acc #e07acc #e07acc #41253b #1b1a18),  // plum
+    "grape":       (#9a0b33 #c01242 #9a0b33 #ffeded #ffffff, #f26074 #f26074 #f26074 #482427 #1b1a18),  // garnet
+    "pink":        (#e1276e #fb4f87 #d81a68 #ffedf0 #1b1a18, #fe85a4 #fe85a4 #fe85a4 #47242c #1b1a18),  // rose
+  ),
+
+  // Warm and quiet, clay and terracotta; best in the light theme.
+  "earth": (
+    "coral":       (#bb4d2f #da6946 #bb4d2f #ffede9 #1b1a18, #e2805e #e2805e #e2805e #422921 #1b1a18),  // flame
+    "tangerine":   (#c3773d #e8a36a #a75e20 #feeee4 #1b1a18, #ebb484 #ebb484 #ebb484 #3f2c1b #1b1a18),  // apricot
+    "sun":         (#ac8130 #ecbd57 #946a10 #faf1e2 #1b1a18, #f2d07d #f2d07d #f2d07d #392f18 #1b1a18),  // honey
+    "lime":        (#5f6932 #93a157 #5f6932 #f0f4e4 #1b1a18, #b2c07d #b2c07d #b2c07d #2e331b #1b1a18),  // olive
+    "mint":        (#287070 #50a29f #287070 #e2f7f6 #1b1a18, #7ec3be #7ec3be #7ec3be #143735 #1b1a18),  // lagoon
+    "aqua":        (#c3773d #e8a36a #a75e20 #feeee4 #1b1a18, #ebb484 #ebb484 #ebb484 #3f2c1b #1b1a18),  // apricot
+    "sky":         (#475087 #6672b2 #475087 #eef1ff #1b1a18, #9a9fd6 #9a9fd6 #9a9fd6 #2c2e44 #1b1a18),  // dusk
+    "indigo":      (#6a2f58 #8f4478 #6a2f58 #fdecf6 #ffffff, #c786b4 #c786b4 #c786b4 #3e2837 #1b1a18),  // plum
+    "grape":       (#822a33 #a03e46 #822a33 #ffeded #ffffff, #cf686e #cf686e #cf686e #422829 #1b1a18),  // garnet
+    "pink":        (#c45770 #dd7d90 #b74c66 #ffedef #1b1a18, #ea9fac #ea9fac #ea9fac #42282c #1b1a18),  // rose
+  ),
 );
 
-@mixin kn-shades($name, $line, $fill, $text, $wash) {
-  --kn-#{$name}: #{$line};
-  --kn-#{$name}-fill: #{$fill};
-  --kn-#{$name}-text: #{$text};
-  --kn-#{$name}-wash: #{$wash};
+$name: site.$palette;
+@if not map.has-key($palettes, $name) {
+  @error 'hugo.toml: palette = "#{$name}" is not one of #{map.keys($palettes)} (assets/scss/_palette.scss)';
 }
 
-:root {
-  @each $name, $line, $fill, $text, $wash in $kn-hues { @include kn-shades($name, $line, $fill, $text, $wash); }
+@mixin shades($theme) {
+  @each $hue, $themes in map.get($palettes, $name) {
+    $s: list.nth($themes, $theme);
+    --kn-#{$hue}: #{list.nth($s, 1)};
+    --kn-#{$hue}-fill: #{list.nth($s, 2)};
+    --kn-#{$hue}-text: #{list.nth($s, 3)};
+    --kn-#{$hue}-wash: #{list.nth($s, 4)};
+    --kn-#{$hue}-on: #{list.nth($s, 5)};
+  }
 }
-[data-theme="dark"] {
-  @each $name, $l, $f, $t, $w, $line, $fill, $text, $wash in $kn-hues { @include kn-shades($name, $line, $fill, $text, $wash); }
-}
+
+:root { @include shades(1); }
+[data-theme="dark"] { @include shades(2); }

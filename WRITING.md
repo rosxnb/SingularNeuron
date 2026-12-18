@@ -84,8 +84,9 @@ empty for a purely decorative drawing.
   - `--note`: the yellow of a note stuck on the drawing
   - vivid hues, for what a figure is about: `--kn-coral`, `tangerine`, `sun`, `lime`, `mint`, `aqua`,
     `sky`, `indigo`, `grape`, `pink`. Each is for lines, and has a `-fill` for solid areas, a `-text`
-    for words and a `-wash` for pale tints: `--kn-sky-fill` (`_palette.scss`).
-- **Choosing hues**: for readers who are colour-blind, `sky` goes well with `coral`, `tangerine` or
+    for words, a `-wash` for pale tints and an `-on` for letters on a solid area: `--kn-sky-fill`.
+    Which colours they are is the site's [palette](#the-palette).
+- **Choosing hues** (in the `vivid` palette): for readers who are colour-blind, `sky` goes well with `coral`, `tangerine` or
   `mint`, and `grape` with `sun`. Avoid `sky` beside `grape` or `indigo`, and label `coral` and
   `mint` directly when they are compared. A gradient along a curve reads as data; keep it for
   emphasis.
@@ -99,6 +100,28 @@ empty for a purely decorative drawing.
 - **A `<style>` in the file reaches the whole page** once pasted in: prefix its class names.
 - **Keep its `viewBox`**; it scales down to fit the column, which is about 840px wide, and 340px on a
   phone. A 20px label in a drawing 800 wide is then 8px: keep wide drawings' labels large.
+
+### The palette
+
+One setting in `hugo.toml` colours every figure and demo that uses the `--kn-` hues, Kinema's included:
+
+```toml
+[params]
+    palette = "ember"
+```
+
+- `vivid`: bright and cool-leaning, Kinema's own.
+- `ember`: warm and vivid. `earth`: warm and quiet, best in the light theme.
+
+Every palette fills the same ten names, so nothing has to be edited when it changes. In the warm ones,
+`sky` is an indigo and `mint` a teal (the two cool partners), `coral` a flame red, `sun` honey, `grape`
+garnet, `indigo` plum, `pink` rose and `lime` olive; `tangerine` and `aqua` are both apricot, so don't
+compare those two in one figure. So refer to a figure's colours in the text with care: "the blue line"
+is true in one palette only.
+
+To add one, copy a palette in `themes/rb/assets/scss/_palette.scss` and change its colours; its name
+then works in `hugo.toml`. A name that doesn't exist stops the build and lists the ones that do.
+A fixed hex colour, and the quieter theme colours, don't follow the palette.
 
 ### Drawings from Kinema
 

@@ -9,6 +9,7 @@
   "outputStyle" (cond hugo.IsDevelopment "expanded" "compressed")
   "enableSourceMap" hugo.IsDevelopment
   "silenceDeprecations" (slice "import")
+  "vars" (dict "palette" (site.Params.palette | default "vivid"))
 -}}
 
 {{- $style := $scss | css.Sass $options -}}

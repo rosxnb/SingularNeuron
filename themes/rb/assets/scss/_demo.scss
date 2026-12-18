@@ -82,7 +82,7 @@
     border-radius: 999px;
     background: color-mix(in srgb, var(--line) 16%, transparent);
     color: var(--text);
-    &[aria-pressed="true"] { border-color: var(--line); background: var(--fill); color: #1b1a18; }
+    &[aria-pressed="true"] { border-color: var(--line); background: var(--fill); color: var(--on); }
   }
   button.demo-chip:hover:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--line) 28%, transparent); }
 

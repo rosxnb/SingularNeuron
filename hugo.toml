@@ -16,6 +16,9 @@ disableAliases = true
 [params]
     # For search engines and link previews: the home page, and pages with no description of their own.
     description = "Knowledge through the lens of rosxnb"
+    # The colours of figures and demos: "vivid", "ember" (warm) or "earth" (warm, quiet).
+    # They are defined in themes/rb/assets/scss/_palette.scss, where you can add your own.
+    palette = "vivid"
     # The home page's byline: "Knowledge through the lens of <name>". Set url to make the name a link.
     [params.byline]
         name = "rosxnb"
