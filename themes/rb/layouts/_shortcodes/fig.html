@@ -2,6 +2,8 @@
 Usage: {{< fig src="image.png" alt="skipable" caption="skipable" class="has 3 options" >}}
 
 class: fig--small, fig--medium, fig--full (_content.scss)
+controls="true", for an animated .svg: a bar under it to play, pause and scrub, with a button for each
+named moment the drawing has (data-marks, assets/js/demo/player.js). It then plays once, not in a loop.
 An .svg file is pasted into the page at build time (_partials/svg.html), not shown as an <img>.
 */}}
 
@@ -9,6 +11,7 @@ An .svg file is pasted into the page at build time (_partials/svg.html), not sho
 {{- $alt := .Get "alt" | default "" -}}
 {{- $caption := .Get "caption" | default "" -}}
 {{- $class := .Get "class" | default "" -}}
+{{- $controls := in (slice true "true") (.Get "controls") -}}
 {{- $u := urls.Parse $src -}}
 {{- $res := "" -}}
 {{- if not $u.IsAbs -}}
@@ -21,7 +24,25 @@ An .svg file is pasted into the page at build time (_partials/svg.html), not sho
 
 <figure{{ with $class }} class="{{ . }}"{{ end }}>
   {{- if and $res (eq (path.Ext $res.Name | lower) ".svg") }}
-  {{ partial "svg.html" (dict "res" $res "alt" $alt "key" (printf "%s:%d:%d" .Page.File.Path .Position.LineNumber .Position.ColumnNumber)) }}
+  {{ partial "svg.html" (dict "page" .Page "res" $res "alt" $alt "key" (printf "%s:%d:%d" .Page.File.Path .Position.LineNumber .Position.ColumnNumber)) }}
+  {{- if $controls }}
+    {{- if not (findRE `<animate|<set\b|@keyframes` $res.Content 1) }}{{ errorf "%s: fig: controls on %q, which has no animation" .Position $src }}{{ end }}
+    {{- $marks := slice }}
+    {{- range findRESubmatch `\sdata-marks=(?:'([^']*)'|"([^"]*)")` $res.Content 1 }}
+      {{- range $name, $time := (or (index . 1) (index . 2)) | htmlUnescape | transform.Unmarshal }}
+        {{- $marks = $marks | append (dict "name" $name "time" (float $time)) }}
+      {{- end }}
+    {{- end }}
+    {{- /* As wide as the drawing, when that says how wide it may get. */}}
+    {{- $w := "" }}{{ range findRESubmatch `<svg[^>]*\smax-width:\s*([\d.]+px)` $res.Content 1 }}{{ $w = index . 1 }}{{ end }}
+  <div class="fig-player" data-pagefind-ignore{{ with $w }} style="max-width: {{ . | safeCSS }}"{{ end }}>
+    <button type="button" class="fig-player__play" aria-label="Play"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.2v11.6L12.6 7z"/></svg><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 1.5h3v11h-3zM8.5 1.5h3v11h-3z"/></svg><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2.2V0L3 3.1l4 3.1V4a4 4 0 1 1-4 4H1.2A5.8 5.8 0 1 0 7 2.2z"/></svg></button>
+    <input type="range" min="0" max="1" step="any" value="0" aria-label="Position in the animation">
+    {{- with $marks }}
+    <span class="fig-player__marks">{{ range sort . "time" }}<button type="button" data-mark aria-pressed="false">{{ .name }}</button>{{ end }}</span>
+    {{- end }}
+  </div>
+  {{- end }}
   {{- else }}
   <img src="{{ with $res }}{{ .RelPermalink }}{{ else }}{{ $src }}{{ end }}" alt="{{ $alt }}" loading="lazy">
   {{- end }}

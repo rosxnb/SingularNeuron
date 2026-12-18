@@ -6,6 +6,7 @@
  * the demo's root, the box the runner hands to the demo.
  */
 
+import { glide, lerp } from './math.js';
 import { reducedMotion } from './theme.js';
 
 /** The first element in root that matches a CSS selector. Throws if none does, so a typo is loud. */
@@ -132,6 +133,40 @@ export function loop(root, step, { autoplay = false } = {}) {
   };
   if (autoplay && !reducedMotion()) api.start();
   return api;
+}
+
+/**
+ * Values that move to where they are told instead of jumping: bars that grow to their new heights,
+ * a point that travels to its next step. Calls draw(value) with every value on the way.
+ *
+ *   const show = tween((p) => bars(out, p.map((v, i) => ({ label: words[i], value: v }))));
+ *   bind(root, ({ t }) => show(softmax(scores, t)));
+ *
+ * A value is a number, or an array or object of them (nested is fine) that keeps its shape. The
+ * first call draws at once; a call on the way heads for the new value from wherever it is. For a
+ * reader whose system asks for less motion it always jumps. show.now(value) jumps too.
+ * secs is how long a move takes, ease how it is paced (math.js).
+ */
+export function tween(draw, { secs = 0.45, ease = glide } = {}) {
+  let at, frame = 0;
+  const mix = (a, b, t) => (typeof b === 'number' ? (Number.isFinite(a) ? lerp(a, b, t) : b)
+    : Array.isArray(b) ? b.map((x, i) => mix(a?.[i], x, t))
+    : b && typeof b === 'object' ? Object.fromEntries(Object.entries(b).map(([k, x]) => [k, mix(a?.[k], x, t)])) : b);
+  const show = (to) => {
+    if (at === undefined || reducedMotion()) return show.now(to);
+    cancelAnimationFrame(frame);
+    const from = at;
+    let start;
+    const step = (time) => {
+      start ??= time;
+      const t = Math.min(1, (time - start) / (secs * 1000));
+      draw((at = t < 1 ? mix(from, to, ease(t)) : to));
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+  };
+  show.now = (to) => { cancelAnimationFrame(frame); draw((at = to)); };
+  return show;
 }
 
 /** A number for reading: 3 decimals by default, fewer for big numbers, scientific for tiny ones. */

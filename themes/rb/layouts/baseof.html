@@ -51,6 +51,14 @@
       {{- end }}
     {{ end }}
 
+    {{/* Drawings that move (_partials/svg.html): started when the reader reaches them. */}}
+    {{ if .Store.Get "hasAnimation" }}
+      {{- with resources.Get "js/figures.js" | js.Build (dict "format" "esm" "minify" (not hugo.IsDevelopment) "targetPath" "js/figures.js") }}
+        {{- $figures := cond hugo.IsDevelopment . (. | fingerprint) }}
+    <script type="module" src="{{ $figures.RelPermalink }}"></script>
+      {{- end }}
+    {{ end }}
+
     {{/* Mermaid */}}
     {{ if .Store.Get "hasMermaid" }}
     <script type="module">

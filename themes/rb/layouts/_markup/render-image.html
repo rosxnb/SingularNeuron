@@ -21,7 +21,7 @@ as for links.
   {{- end -}}
 {{- end -}}
 {{- if and $res (eq (path.Ext $res.Name | lower) ".svg") -}}
-  {{- partial "svg.html" (dict "res" $res "alt" .PlainText "key" (printf "%s:%d:%d" $p.File.Path .Position.LineNumber .Position.ColumnNumber)) -}}
+  {{- partial "svg.html" (dict "page" .Page "res" $res "alt" .PlainText "key" (printf "%s:%d:%d" $p.File.Path .Position.LineNumber .Position.ColumnNumber)) -}}
 {{- else -}}
   <img src="{{ with $res }}{{ .RelPermalink }}{{ else }}{{ $.Destination }}{{ end }}" alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy">
 {{- end -}}

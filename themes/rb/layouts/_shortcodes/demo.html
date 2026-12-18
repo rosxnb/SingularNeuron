@@ -20,6 +20,7 @@ on a published page and warns on a draft.
 {{- $p := .Page -}}
 {{- $problem := "" -}}
 {{- $html := "" -}}
+{{- $markup := "" -}}
 {{- $src := "" -}}
 {{- if not $name -}}
   {{- $problem = "demo needs a name: {{< demo \"name\" >}}" -}}
@@ -33,6 +34,20 @@ on a published page and warns on a draft.
   {{- else if not (findRE `export\s+default\s` $js.Content 1) -}}
     {{- $problem = printf "demo %q: %s.js has no `export default function (root) {…}`" $name $name -}}
   {{- else -}}
+    {{- /* <div data-svg="stage.svg" data-alt="…"></div> in the markup: the drawing is pasted in there,
+           as ![…](stage.svg) would be in a note. */ -}}
+    {{- $markup = $html.Content -}}
+    {{- range $i, $m := findRESubmatch `<[a-z]+\b[^>]*\sdata-svg="([^"]+)"[^>]*>` $markup -}}
+      {{- $tag := index $m 0 -}}
+      {{- with $p.Resources.Get (index $m 1) -}}
+        {{- $alt := "" -}}
+        {{- range findRESubmatch `\sdata-alt="([^"]*)"` $tag 1 }}{{ $alt = htmlUnescape (index . 1) }}{{ end -}}
+        {{- $svg := partial "svg.html" (dict "res" . "alt" $alt "key" (printf "%s:%d:%d:%d" $p.File.Path $.Position.LineNumber $.Position.ColumnNumber $i)) -}}
+        {{- $markup = replace $markup $tag (printf "%s%s" $tag $svg) 1 -}}
+      {{- else -}}
+        {{- $problem = printf "demo %q: the drawing %q does not exist beside the page" $name (index $m 1) -}}
+      {{- end -}}
+    {{- end -}}
     {{- $opts := dict
       "format" "esm"
       "minify" (not hugo.IsDevelopment)
@@ -62,7 +77,7 @@ on a published page and warns on a draft.
   {{- $p.Store.Set "hasDemo" true -}}
   {{- if $caption }}<figure class="demo-figure">{{ end }}
 <form class="demo" data-demo="{{ $name }}" data-demo-src="{{ $src }}" data-pagefind-ignore onsubmit="return false">
-{{ $html.Content | safeHTML }}
+{{ $markup | safeHTML }}
 <noscript><p class="demo__error">This demo needs JavaScript.</p></noscript>
 </form>
   {{- with $caption }}<figcaption>{{ . | markdownify }}</figcaption></figure>{{ end }}

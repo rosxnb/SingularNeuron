@@ -1,6 +1,6 @@
 // The activation explorer in this chapter (activations.html). How demos work: WRITING.md, "Demos".
-import { $, bind, fmt } from 'js/demo/ui';
-import { plot } from 'js/demo/plot';
+import { $, bind, fmt, set, values } from 'js/demo/ui';
+import { drag, plot } from 'js/demo/plot';
 import { tex } from 'js/demo/tex';
 import * as m from 'js/demo/math';
 
@@ -60,4 +60,7 @@ export default function (root) {
     const source = String.raw`\begin{aligned}${fns[focus].tex(z, alpha)}\end{aligned}`;
     if (source !== shown) tex(formula, (shown = source), { display: true });
   });
+
+  // The line at z can be dragged too, from anywhere along it.
+  drag(svg, { points: () => [[values(root).z, null]], move: (_, z) => set(root, 'z', z) });
 }

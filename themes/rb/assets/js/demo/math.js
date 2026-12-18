@@ -12,6 +12,19 @@ export const linspace = (a, b, n) => Array.from({ length: n }, (_, i) => (n === 
 /** 0, 1, … n−1. */
 export const range = (n) => Array.from({ length: n }, (_, i) => i);
 
+// ─── Easing: how far along (0 to 1) a movement is when a share t of its time has passed ───
+
+/** A CSS cubic-bezier(x1, y1, x2, y2), as a function of t. */
+export const bezier = (x1, y1, x2, y2) => (t) => {
+  if (t <= 0 || t >= 1) return clamp(t, 0, 1);
+  const at = (a, b, s) => 3 * (1 - s) ** 2 * s * a + 3 * (1 - s) * s * s * b + s ** 3;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 24; i++) { const s = (lo + hi) / 2; at(x1, x2, s) < t ? (lo = s) : (hi = s); }
+  return at(y1, y2, (lo + hi) / 2);
+};
+/** Quick to leave, slow to settle: the easing of Kinema's animations. */
+export const glide = bezier(0.5, 0, 0.1, 1);
+
 // ─── Activations and their derivatives ─────────────────────────────────────────
 
 export const sigmoid = (z) => 1 / (1 + Math.exp(-z));

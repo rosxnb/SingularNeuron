@@ -9,9 +9,12 @@ page can both define <marker id="arrow">.
 
 @context {resource} res  The SVG file, a page resource.
 @context {string}   alt  What it shows, for screen readers; empty marks the drawing decorative.
+@context {page}     page The page it is pasted into, so that the page loads the script that runs animated
+                         drawings (assets/js/figures.js). Left out inside a demo, which runs its own.
 @context {string}   key  Unique to this use: the page file, line and column (the same on every machine).
 */ -}}
 {{- $s := .res.Content -}}
+{{- with .page }}{{ if findRE `<animate|<set\b|@keyframes` $s 1 }}{{ .Store.Set "hasAnimation" true }}{{ end }}{{ end -}}
 {{- /* What drawing programs leave around the drawing: the XML prolog, a DOCTYPE, comments. */ -}}
 {{- $s = replaceRE `(?s)<\?xml.*?\?>|<!DOCTYPE[^>]*>|<!--.*?-->` "" $s -}}
 {{- $s = trim $s " \n\r\t" -}}

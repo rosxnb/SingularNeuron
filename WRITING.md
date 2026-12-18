@@ -82,12 +82,49 @@ empty for a purely decorative drawing.
   - hues: `--accent` (blue), `--term` (green), `--paper` (plum), `--amber`, `--red`, `--violet`
   - pale washes of a hue: `--accent-muted`, `--term-muted`, `--callout-danger` (red)
   - `--note`: the yellow of a note stuck on the drawing
-- **Animations in it run** (`<animate>`, CSS).
+  - vivid hues, for what a figure is about: `--kn-coral`, `tangerine`, `sun`, `lime`, `mint`, `aqua`,
+    `sky`, `indigo`, `grape`, `pink`. Each is for lines, and has a `-fill` for solid areas, a `-text`
+    for words and a `-wash` for pale tints: `--kn-sky-fill` (`_palette.scss`).
+- **Choosing hues**: for readers who are colour-blind, `sky` goes well with `coral`, `tangerine` or
+  `mint`, and `grape` with `sun`. Avoid `sky` beside `grape` or `indigo`, and label `coral` and
+  `mint` directly when they are compared. A gradient along a curve reads as data; keep it for
+  emphasis.
+- **Animations in it run** (`<animate>`, CSS). One starts when the reader reaches it, rests while it
+  is off screen and loops if it was made to. A reader whose system asks for less motion, and a printed
+  page, get its last frame instead. `fig` with `controls="true"` puts a play button and a track under
+  it, and it then plays through once.
 - **Its ids get a prefix**, and references to them follow (`url(#…)`, `href="#…"`, `begin="grow.end"`),
   so two drawings on a page can both have `id="arrow"`. Write ids without hyphens if an animation
   refers to them (`grow_in`, not `grow-in`): browsers misread `grow-in.end`.
 - **A `<style>` in the file reaches the whole page** once pasted in: prefix its class names.
-- **Keep its `viewBox`**; it scales down to fit the column.
+- **Keep its `viewBox`**; it scales down to fit the column, which is about 840px wide, and 340px on a
+  phone. A 20px label in a drawing 800 wide is then 8px: keep wide drawings' labels large.
+
+### Drawings from Kinema
+
+Kinema (`~/CodeHub/Projects/GraphEng`) exports its scenes as SVGs that follow all of the above. Its
+`kinema-docs/guides/svg-for-notes.md` says how to write one; then:
+
+```sh
+./build/debug/bin/scenes my_scene --svg --out …/content/books/<book>/<chapter>/my-scene.svg
+```
+
+Which to reach for:
+
+| The reader… | Use |
+|---|---|
+| watches something happen | a Kinema animation: `![…](my-scene.svg)` |
+| steps through it, or goes back over a part | the same, with `{{< fig … controls="true" >}}` |
+| moves one slider | a [demo](#demos) whose slider plays a Kinema animation (`player.js`) |
+| changes several things, types, drags, sees live numbers | a [demo](#demos), drawn over a still from Kinema if that helps |
+
+An animated drawing can say more about itself on its `<svg>`, in seconds. All are optional:
+
+| Attribute | What it does |
+|---|---|
+| `data-marks='{"tokens": 0, "scores": 2.4}'` | Named moments. `controls` gives each a button that plays from there to the next. |
+| `data-poster="5.2"` | The moment that stands for the whole, for print and less motion. Without it: the last frame. |
+| `data-duration="6.8"` | How long it is without the pause before it loops. Without it: worked out from the animations. |
 
 ## Shortcodes
 
@@ -104,6 +141,7 @@ Folds may sit inside list items.
 
 {{< fig src="figure.png" alt="What it shows" caption="Caption, *Markdown* allowed" class="fig--medium" >}}
 class: fig--small (400px), fig--medium (600px) or fig--full. alt, caption and class are optional.
+controls="true", for an animated .svg: a bar under it to play, pause and scrub.
 An .svg src is pasted into the page, as for ![…](drawing.svg).
 
 {{< demo "activations" >}}
@@ -213,6 +251,7 @@ inside it looks right as is; these classes and attributes add the rest:
 | `class="demo__swatch" style="background: var(--accent)"` | A short colour key, as in a legend. |
 | `class="demo__formula"` | Where `tex()` writes a formula: keeps its height while KaTeX loads, scrolls sideways on a phone. |
 | `<svg viewBox="0 0 560 300">` | A drawing area: fills the width and keeps its shape. Draw in it with `plot()` or by hand. |
+| `<div data-svg="stage.svg" data-alt="What it shows"></div>` | Pastes in a drawing that sits beside the page, as `![…](stage.svg)` does in a note. |
 | `<button data-action="step">` | A button that runs `step` from `actions()`. |
 | `aria-pressed="true"` on a button | Shows it switched on (a play/pause button, say). |
 
@@ -231,6 +270,7 @@ saying what it takes and returns; this is the map.
 | `actions(root, { step(button, event) {…} })` | Wires `<button data-action="step">`; each handler gets the button pressed. |
 | `set(root, name, value)` | Changes a control from code (a preset, a reset) and redraws as if the reader had. |
 | `loop(root, step)` | An animation: `step(dt)` once a frame while running, paused off screen. Returns `{ start, stop, toggle, running }`. |
+| `tween(draw, { secs })` | Values that move to their new place instead of jumping. `const show = tween(draw)`, then `show(value)`: a number, an array or an object of numbers. |
 | `fmt(x, digits)` | A number for reading, with a real minus sign. |
 | `esc(text)` | Text made safe for `innerHTML`. |
 
@@ -240,7 +280,8 @@ saying what it takes and returns; this is the map.
 - Probability: `softmax(z, temperature)`, `logSumExp`, `entropy(p)`, `erf`, `normalCdf`, `normalPdf`.
 - Vectors and matrices (arrays, and arrays of rows): `dot`, `norm`, `cosine`, `add`, `sub`, `scale`,
   `sum`, `mean`, `argmax`, `matvec`, `matmul`, `transpose`.
-- Helpers: `linspace`, `range`, `clamp`, `lerp`.
+- Helpers: `linspace`, `range`, `clamp`, `lerp`, and for pacing movement `glide` (Kinema's easing)
+  and `bezier(x1, y1, x2, y2)`.
 - Random numbers that come out the same on every visit: `random(seed)` returns a generator, with
   `gaussian(rand)` for normal samples and `hash('text')` to seed from a string.
 
@@ -249,10 +290,24 @@ saying what it takes and returns; this is the map.
   `clear()`, `grid()`, `axes({ xLabel, yLabel })`, `fn(f, opts)`, `line(xs, ys, opts)`,
   `point(x, y, opts)`, `vline(x)`, `hline(y)` and `text(x, y, str, opts)`. Mark options: `color`
   (a theme name such as `'accent'`), `width`, `dash` (`'5 4'`), `opacity`. `sx(x)` and `sy(y)` turn
-  data coordinates into drawing ones, for anything drawn by hand.
+  data coordinates into drawing ones, for anything drawn by hand; `ix` and `iy` go back.
+- `drag(svg, { points, move })`: points the reader can drag, with a mouse or a finger.
+- `plotOn(svg, { x, y, box })`: the same marks over a drawing that already has axes.
+  `put(el, x, y)` moves one of the drawing's own parts. See Drawings inside a demo.
 - `bars(el, [{ label, value, color }], { max, digits })`: horizontal bars, in HTML.
 - `heatmap(el, rowLabels, colLabels, cells, { digits, color, min, max })`: a table shaded by value
-  (attention weights, a confusion matrix).
+  (attention weights, a confusion matrix). `NaN` leaves a cell empty.
+- `shade('kn-grape', 0.7)`: a vivid hue at that strength, as a CSS colour; `css('kn-grape')` the hue
+  itself. `draw(parent, tag, attrs, style)` adds an SVG element.
+
+**`kit.js`**: parts that look like Kinema's.
+- `chips(el, words, { active, pick })`: words as pills; with `pick`, buttons.
+- `cells(svg, values, { x, y, size, color })`: a grid coloured by value; `set(r, c, v)` changes one.
+- `network(svg, { layers: [3, 5, 2] })`: a network; `activate(l, i, v)` fills a neuron and
+  `weight(l, i, j, w)` draws an edge by size and sign.
+
+**`player.js`**: `player(svg)` drives an animated drawing: `play()`, `pause()`, `toggle()`, `seek(t)`,
+`section(name)`, `duration`, `time`, `on(fn)`.
 
 **`tex.js`**: live formulas. `tex(el, source, { display })`; see Formulas.
 
@@ -270,6 +325,53 @@ toggle with no work:
 
 Only a `<canvas>`, or colours computed in JavaScript, need `theme.js`: read them with `color()` and
 redraw in `onTheme()`.
+
+For something vivid use the `kn-` hues, as in `color: 'kn-sky'`.
+
+### Dragging
+
+`drag` reports where a point was dragged to; let it move a control, and the demo stays usable from
+the keyboard and has one source of truth:
+
+```js
+import { $, bind, set, values } from 'js/demo/ui';
+import { drag, plot } from 'js/demo/plot';
+
+bind(root, ({ z }) => plot(svg, view).clear().axes().fn(sigmoid).point(z, sigmoid(z)));
+drag(svg, {
+  points: () => { const { z } = values(root); return [[z, sigmoid(z)]]; },
+  move: (i, x) => set(root, 'z', x),
+});
+```
+
+A `y` of `null` lets the reader take hold anywhere along that `x`, as in the activation explorer. A
+finger that isn't on a point scrolls the page as usual.
+
+### Drawings inside a demo
+
+Draw the stage in Kinema (or by hand), paste it in with `data-svg`, and write only what responds.
+
+**A slider that plays an animation.** One parameter swept from one end to the other is an animation
+whose time is the slider, so record it in Kinema at an even pace:
+
+```js
+import { player } from 'js/demo/player';
+const p = player($(root, 'svg'));
+bind(root, ({ t }) => p.seek(t * p.duration));     // <input type="range" name="t" min="0" max="1" step="0.005">
+```
+
+**Marks over a still.** `plotOn` needs to know the axes' ranges and where they are in the drawing
+(left, top, right, bottom, in `viewBox` units). A drawing can carry that itself, as
+`data-axes='{"main": {"x": [-4, 4], "y": [-1, 3], "box": [64, 34, 664, 334]}}'`:
+
+```js
+const p = plotOn(svg, { x: [-4, 4], y: [-1, 3], box: [64, 34, 664, 334] });
+p.clear().vline(x).point(x, relu(x), { color: 'kn-sky' });   // clear() leaves the drawing alone
+p.put($(svg, '[data-name=ball]'), x, relu(x));                // a part of the drawing, moved
+```
+
+A part can be moved or recoloured only if the drawing doesn't animate it too. A moving drawing that
+the demo doesn't take over with `player` plays and loops as it would on the page.
 
 ### Formulas
 
@@ -338,6 +440,7 @@ device view).
   something only one demo has with a `style` attribute, or add a class there.
 - **The pieces that run it**, which a demo never needs to touch:
   - `layouts/_shortcodes/demo.html` pastes the markup into the box and builds the script.
+  - `assets/js/figures.js` runs the animated drawings outside demos, on pages that have one.
   - `assets/js/demo/run.js` starts each box. `layouts/baseof.html` adds it only to pages with a
     demo, along with KaTeX's address and the macros.
 

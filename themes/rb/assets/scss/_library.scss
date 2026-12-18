@@ -1045,6 +1045,69 @@ svg[data-inline] { display: block; max-width: 100%; height: auto; margin: $space
 // A drawing's own style may carry margins for standing alone; in a figure its caption sits close.
 figure > svg[data-inline] { margin: 0 auto $space-3 !important; }
 
+// The bar under an animated drawing ({{< fig … controls="true" >}}, assets/js/figures.js): play,
+// a track to scrub, and a button per named moment.
+.fig-player {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: -4px auto $space-3;
+  font-family: $font-sans;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+
+  .js & { display: flex; }
+
+  button {
+    font: inherit;
+    color: inherit;
+    padding: 3px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: none;
+    cursor: pointer;
+    &:hover { background: var(--bg-secondary); color: var(--text); }
+    &[aria-pressed="true"] { background: var(--accent-muted); border-color: var(--accent); color: var(--text); }
+  }
+  .fig-player__play {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    svg { grid-area: 1 / 1; width: 14px; height: 14px; fill: currentColor; visibility: hidden; }
+    &:not([data-state]) svg:nth-child(1),
+    &[data-state="paused"] svg:nth-child(1),
+    &[data-state="playing"] svg:nth-child(2),
+    &[data-state="over"] svg:nth-child(3) { visibility: visible; }
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  input {
+    flex: 1 1 160px;
+    min-width: 0;
+    height: 24px;
+    margin: 0;
+    appearance: none;
+    background: none;
+    cursor: pointer;
+    &::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--done, 0%), var(--border) 0); }
+    &::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--done, 0%), var(--border) 0); }
+    &::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -5px; border: 0; border-radius: 50%; background: var(--accent); }
+    &::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--accent); }
+  }
+  .fig-player__marks { display: flex; flex-wrap: wrap; gap: 6px; }
+  // Under a wide drawing the marks share the row; under a narrow one they take their own.
+  @media (pointer: coarse) {
+    button { padding: 7px 14px; }
+    .fig-player__play { width: 40px; height: 40px; }
+    input { height: 40px; }
+  }
+  @media print { display: none !important; }
+}
+
 // A long word or address breaks rather than running past the edge.
 .prose p, .prose li { overflow-wrap: break-word; }
 

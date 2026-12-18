@@ -7,13 +7,19 @@
  *
  * A demo that throws shows a short notice in its box, and the rest of the page carries on.
  */
+import { animated, player } from './player.js';
+
 for (const root of document.querySelectorAll('.demo[data-demo-src]')) {
   import(root.dataset.demoSrc)
     .then((module) => {
       if (typeof module.default !== 'function') throw new Error('its script has no `export default function (root) {…}`');
       return module.default(root);
     })
-    .then(() => root.classList.add('is-ready'))
+    .then(() => {
+      root.classList.add('is-ready');
+      // A moving drawing the demo did not take over with player() plays as it would on the page.
+      for (const svg of root.querySelectorAll('svg[data-inline]')) if (animated(svg)) player(svg, { autoplay: true, loop: true });
+    })
     .catch((err) => {
       console.error(`demo "${root.dataset.demo}":`, err);
       const p = document.createElement('p');
