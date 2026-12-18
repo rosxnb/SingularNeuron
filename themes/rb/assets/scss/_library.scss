@@ -1035,15 +1035,15 @@ pre { @include scroll-cue(var(--bg-code)); }
   @include scroll-cue(var(--sc, var(--bg)));
   > table { margin: 0; }
 }
-.callout--note    { --sc: var(--callout-note); }
-.callout--tip     { --sc: var(--callout-tip); }
-.callout--warning { --sc: var(--callout-warning); }
-.callout--danger  { --sc: var(--callout-danger); }
+// In a callout a formula sits straight on the wash: a box in a box is one too many.
+.callout .math-block { margin: $space-3 0; padding-inline: 0; border: 0; @include scroll-cue(var(--sc)); }
+.callout .math-block .katex-display { margin: $space-2 0; }
 
 // An SVG file pasted into the page (_partials/svg.html): centred, never wider than the column.
 // Text and shapes given no fill take the text colour rather than black, so they show in the dark theme.
 svg[data-inline] { display: block; max-width: 100%; height: auto; margin: $space-6 auto; fill: currentColor; }
-figure > svg[data-inline] { margin: 0 auto $space-3; }
+// A drawing's own style may carry margins for standing alone; in a figure its caption sits close.
+figure > svg[data-inline] { margin: 0 auto $space-3 !important; }
 
 // A long word or address breaks rather than running past the edge.
 .prose p, .prose li { overflow-wrap: break-word; }

@@ -92,8 +92,9 @@ empty for a purely decorative drawing.
 ## Shortcodes
 
 ```text
-{{< callout type="tip" title="Optional title" >}}
-A highlighted aside in Markdown. type: note (default), tip, warning or danger.
+{{< callout type="tip" title="Optional title, *Markdown* allowed" >}}
+A boxed aside in Markdown. type: note (default), tip, warning or danger; its name is printed
+above the title, so the title needn't repeat it.
 {{< /callout >}}
 
 {{< fold summary="Why does this hold?" >}}

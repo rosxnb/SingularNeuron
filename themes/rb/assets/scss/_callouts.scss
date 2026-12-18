@@ -1,72 +1,66 @@
-// ─── Callout / admonition blocks ──────────────────────────────────────────────
+// ─── Callouts ─────────────────────────────────────────────────────────────────
+// A textbook's boxed aside: a pale wash inside a hairline, the kind in small capitals, the title in
+// the serif of the headings. --hue is the kind's colour; --sc is the wash, which the scroll cues of
+// wide things inside use too (_library.scss).
 .callout {
-  margin: $space-6 0;
-  padding: $space-4 $space-5;
-  border-radius: $radius-md;
-  border-left: 4px solid;
-  display: grid;
-  // minmax: a wide table or formula inside scrolls in its own box instead of stretching the callout.
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: $space-3;
-  @media (max-width: $bp-sm) { padding: $space-3 $space-4; gap: 10px; }
+  margin: $space-8 0;
+  padding: $space-4 $space-6 $space-5;
+  border: 1px solid color-mix(in srgb, var(--hue) 24%, transparent);
+  border-radius: $radius-xl;
+  background-color: var(--sc);
+  @media (max-width: $bp-sm) { padding: 14px $space-4 $space-4; }
 
-  &--note {
-    background-color: var(--callout-note);
-    border-color: var(--callout-note-border);
-    .callout__icon { color: var(--callout-note-border); }
-  }
+  &--note    { --hue: var(--callout-note-border);    --sc: var(--callout-note); }
+  &--tip     { --hue: var(--callout-tip-border);     --sc: var(--callout-tip); }
+  &--warning { --hue: var(--callout-warning-border); --sc: var(--callout-warning); }
+  &--danger  { --hue: var(--callout-danger-border);  --sc: var(--callout-danger); }
+}
 
-  &--tip {
-    background-color: var(--callout-tip);
-    border-color: var(--callout-tip-border);
-    .callout__icon { color: var(--callout-tip-border); }
-  }
+.callout__label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+  font-size: $font-size-xs;
+  font-weight: 650;
+  line-height: 1.5;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--hue) 80%, var(--text));   // a little ink: amber alone is faint
 
-  &--warning {
-    background-color: var(--callout-warning);
-    border-color: var(--callout-warning-border);
-    .callout__icon { color: var(--callout-warning-border); }
-  }
-
-  &--danger {
-    background-color: var(--callout-danger);
-    border-color: var(--callout-danger-border);
-    .callout__icon { color: var(--callout-danger-border); }
+  svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 }
 
-.callout__icon {
+.callout__title {
+  margin-bottom: 6px;
+  font-family: $font-serif;
   font-size: 18px;
-  line-height: 1.6;
-  flex-shrink: 0;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
 }
 
-.callout__body {
-  font-size: $font-size-sm;
-  color: var(--text-secondary);
-  line-height: 1.55;
+// The text of a callout and of a fold: the sans of the apparatus, a step under the page's size.
+.prose .callout__body,
+.prose .fold__body {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text);
 
-  .callout__title {
-    font-weight: 600;
-    margin-bottom: $space-1;
-    color: var(--text);
-  }
+  p, ul, ol, li { font-size: inherit; line-height: inherit; color: inherit; }
+  p, ul, ol { margin-bottom: $space-3; }
+  li { margin-bottom: $space-1; }
 
-  p, ul, ol, li {
-    font-size: inherit;
-    line-height: inherit;
-    color: inherit;
-  }
-
-  p {
-    margin-bottom: 0;
-
-    &:not(:last-child) { margin-bottom: $space-2; }
-  }
-
-  code:not(pre code) {
-    font-size: 0.85em;
-  }
+  > :first-child { margin-top: 0; }
+  > :last-child { margin-bottom: 0; }
 }
 
 // ─── Math blocks ───────────────────────────────────────────────────────────────

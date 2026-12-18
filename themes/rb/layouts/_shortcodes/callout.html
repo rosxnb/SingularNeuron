@@ -1,24 +1,31 @@
-{{/*
-Usage: {{< callout type="note" title="Optional title" >}}
-Body text here.
-{{< /callout >}}
+{{- /*
+An aside, set apart from the text:
 
-Types: note, tip, warning, danger
-*/}}
+  {{< callout type="tip" title="Optional title, *Markdown* and $math$ allowed" >}}
+  Markdown body.
+  {{< /callout >}}
+
+type: note (default), tip, warning or danger. Its name is the label above the title, so a title that
+only repeats it ("Note") is left out. An unknown type is a build error (a warning on a draft).
+*/ -}}
 {{- $type := .Get "type" | default "note" -}}
-{{- $title := .Get "title" -}}
-
+{{- $title := .Get "title" | default "" -}}
 {{- $icons := dict
-  "note"    "ℹ️"
-  "tip"     "💡"
-  "warning" "⚠️"
-  "danger"  "🚨"
+  "note"    `<circle cx="8" cy="8" r="6.25"/><path d="M8 7.4v3.8M8 4.9v.1"/>`
+  "tip"     `<path d="M5.9 11.2c0-1.3-2-2-2-4.6a4.1 4.1 0 0 1 8.2 0c0 2.6-2 3.3-2 4.6zM6.4 14h3.2"/>`
+  "warning" `<path d="M8 2.2 14.4 13.4H1.6zM8 6.6v3M8 11.4v.1"/>`
+  "danger"  `<path d="M5.4 1.75h5.2l3.65 3.65v5.2l-3.65 3.65H5.4L1.75 10.6V5.4zM8 4.9v3.6M8 11v.1"/>`
 -}}
-
+{{- if not (isset $icons $type) -}}
+  {{- $msg := printf "%s: callout type %q is not note, tip, warning or danger" .Position $type -}}
+  {{- if .Page.Draft }}{{ warnf "%s" $msg }}{{ else }}{{ errorf "%s" $msg }}{{ end -}}
+  {{- $type = "note" -}}
+{{- end -}}
+{{- if eq (lower $title) $type }}{{ $title = "" }}{{ end -}}
 <div class="callout callout--{{ $type }}" role="note">
-  <div class="callout__icon" aria-hidden="true">{{ index $icons $type }}</div>
+  <div class="callout__label" data-pagefind-ignore><svg viewBox="0 0 16 16" aria-hidden="true">{{ index $icons $type | safeHTML }}</svg>{{ $type }}</div>
+  {{ with $title }}<div class="callout__title">{{ . | $.Page.RenderString }}</div>{{ end }}
   <div class="callout__body">
-    {{- with $title -}}<div class="callout__title">{{ . }}</div>{{- end -}}
-    {{ .Inner | .Page.RenderString }}
+    {{ .Inner | .Page.RenderString (dict "display" "block") }}
   </div>
 </div>

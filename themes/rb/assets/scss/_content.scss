@@ -116,10 +116,14 @@
 
     img { margin: 0 auto $space-3; }
 
+    // Upright, so emphasis in a caption shows.
     figcaption {
-      font-size: $font-size-sm;
-      color: var(--text-tertiary);
-      font-style: italic;
+      max-width: 640px;
+      margin: 0 auto;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      text-wrap: balance;
     }
   }
 
@@ -448,6 +452,6 @@
   color: var(--text-tertiary);
 }
 
-.fig--small  { max-width: 400px; margin: $space-6 auto; }
-.fig--medium { max-width: 600px; margin: $space-6 auto; }
-.fig--full   { max-width: 100%; }
+.prose .fig--small  { max-width: 400px; margin-inline: auto; }
+.prose .fig--medium { max-width: 600px; margin-inline: auto; }
+.prose .fig--full   { max-width: 100%; }
