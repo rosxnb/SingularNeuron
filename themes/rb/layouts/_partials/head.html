@@ -3,8 +3,8 @@
 <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ printf "%s | %s" .Title site.Title }}{{ end }}</title>
 <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ site.Params.description }}{{ end }}">
 
-{{/* OpenGraph */}}
-<meta property="og:title" content="{{ .Title }}">
+{{/* What a shared link shows: the page's title and description, or the site's where it has none. */}}
+<meta property="og:title" content="{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }}{{ end }}">
 <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
 <meta property="og:url" content="{{ .Permalink }}">
 <meta property="og:description" content="{{ with .Description }}{{ . }}{{ else }}{{ site.Params.description }}{{ end }}">
@@ -24,4 +24,7 @@
 
 {{ partial "head/js.html" . }}
 
-<link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
+{{/* Browsers hold on to a tab icon for a long time: raise ?v= when the drawing changes. */}}
+<link rel="icon" href="{{ "favicon.ico" | relURL }}?v=2" sizes="32x32">
+<link rel="icon" href="{{ "favicon.svg" | relURL }}?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}?v=2">

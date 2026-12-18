@@ -1,26 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#111113"/>
-      <stop offset="100%" stop-color="#1c1c1e"/>
-    </linearGradient>
-  </defs>
-
-  <!-- Background -->
-  <rect width="64" height="64" rx="13" fill="url(#bg)"/>
-
-  <!-- Subtle border -->
-  <rect width="64" height="64" rx="13" fill="none" stroke="#2d2d2d" stroke-width="1"/>
-
-  <!-- "r" in monospace -->
-  <text
-    x="10"
-    y="46"
-    font-family="'SF Mono', 'Courier New', monospace"
-    font-size="38"
-    font-weight="700"
-    fill="#f5f5f7">r</text>
-
-  <!-- Blue accent dot -->
-  <circle cx="53" cy="46" r="6" fill="#0066cc"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- A neuron on the site's ink blue: dendrites, cell body, and an axon ending in a lit terminal.
+       favicon.ico and apple-touch-icon.png are drawn from this file. -->
+  <rect width="64" height="64" rx="13" fill="#1f4fa3"/>
+  <g fill="none" stroke="#f9f8f4" stroke-width="4.5" stroke-linecap="round">
+    <path d="M25 25 13 12M22 33 8 37M28 41 22 54M33 23 37 9M36 37 53 52"/>
+  </g>
+  <circle cx="29" cy="32" r="12.5" fill="#f9f8f4"/>
+  <circle cx="29" cy="32" r="5.2" fill="#e0a030"/>
+  <circle cx="53" cy="52" r="5" fill="#e0a030"/>
 </svg>
